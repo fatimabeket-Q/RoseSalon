@@ -1,0 +1,1463 @@
+<!doctype html>
+<html lang="kk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#fbf6f4">
+  <meta name="description" content="Rose Salon — жазылу, клиенттер, қызметтер және қойма жұмысын бір жерден басқару.">
+  <title>Rose Salon — басқару орталығы</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Nunito:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script type="importmap">
+    {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"}}
+  </script>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #fbf6f4;
+      --surface: #fffdfc;
+      --surface-2: #fff7f7;
+      --petal: #f8e6eb;
+      --rose: #d988a0;
+      --deep: #783b54;
+      --deep-2: #5a293e;
+      --ink: #34242c;
+      --muted: #876f78;
+      --line: #eddee2;
+      --ok: #397858;
+      --ok-bg: #e4f2e9;
+      --warn: #98621e;
+      --warn-bg: #fff1d8;
+      --danger: #a64252;
+      --danger-bg: #ffeaed;
+      --shadow: 0 18px 48px rgba(83, 45, 61, .07);
+      --radius: 22px;
+    }
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #21171c;
+      --surface: #2d2027;
+      --surface-2: #34232c;
+      --petal: #4b303c;
+      --rose: #e29aaf;
+      --deep: #e5a4b7;
+      --deep-2: #f3c3d1;
+      --ink: #faedf1;
+      --muted: #c8aeb8;
+      --line: #503744;
+      --ok: #9dd2ad;
+      --ok-bg: #284334;
+      --warn: #edc278;
+      --warn-bg: #49371f;
+      --danger: #f1a0ab;
+      --danger-bg: #492932;
+      --shadow: 0 18px 48px rgba(0, 0, 0, .2);
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    html { scroll-behavior: smooth; scroll-padding-top: 86px; }
+    body { margin: 0; min-width: 320px; background: var(--bg); color: var(--ink); font: 15px/1.55 Nunito, system-ui, sans-serif; }
+    button, input, select { font: inherit; }
+    button { -webkit-tap-highlight-color: transparent; }
+    button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid var(--rose); outline-offset: 3px; }
+    .app-shell { min-height: 100vh; display: grid; grid-template-columns: 250px minmax(0, 1fr); }
+    .sidebar { position: sticky; top: 0; height: 100vh; padding: 25px 16px 18px; display: flex; flex-direction: column; gap: 25px; background: var(--surface); border-right: 1px solid var(--line); }
+    .brand { display: flex; align-items: center; gap: 11px; padding: 0 10px; }
+    .brand-mark { width: 42px; height: 42px; display: grid; place-items: center; border-radius: 15px; color: white; background: linear-gradient(145deg, #b55e7b, #783b54); font-size: 22px; box-shadow: 0 8px 20px rgba(120, 59, 84, .2); }
+    .brand-name { font: 700 27px/.9 "Cormorant Garamond", Georgia, serif; letter-spacing: -.5px; color: var(--deep); }
+    .brand-caption { margin-top: 5px; color: var(--muted); font-size: 9px; font-weight: 800; letter-spacing: 1.45px; text-transform: uppercase; }
+    .nav-label { padding: 0 12px; color: var(--muted); font-size: 10px; font-weight: 800; letter-spacing: 1.5px; text-transform: uppercase; }
+    .side-nav { display: grid; gap: 5px; }
+    .nav-btn { width: 100%; display: flex; align-items: center; gap: 12px; padding: 11px 13px; border: 0; border-radius: 14px; background: transparent; color: var(--muted); text-align: left; cursor: pointer; transition: background .18s ease, color .18s ease, transform .18s ease; }
+    .nav-btn:hover { background: var(--surface-2); color: var(--deep); transform: translateX(2px); }
+    .nav-btn[aria-current="page"] { background: var(--petal); color: var(--deep); font-weight: 800; }
+    .nav-icon { width: 22px; text-align: center; font-size: 17px; }
+    .side-bottom { margin-top: auto; padding: 15px 12px 0; border-top: 1px solid var(--line); }
+    .offline-pill { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 11px; }
+    .offline-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ok); box-shadow: 0 0 0 4px var(--ok-bg); }
+    .theme-toggle { width: 100%; margin-top: 12px; padding: 10px 12px; display: flex; align-items: center; justify-content: space-between; border: 1px solid var(--line); border-radius: 13px; background: var(--surface); color: var(--ink); cursor: pointer; }
+    .main-shell { min-width: 0; }
+    .topbar { position: sticky; z-index: 15; top: 0; min-height: 82px; padding: 13px clamp(18px, 4vw, 46px); display: flex; align-items: center; justify-content: space-between; gap: 20px; background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(14px); border-bottom: 1px solid color-mix(in srgb, var(--line) 70%, transparent); }
+    .top-eyebrow { color: var(--muted); font-size: 10px; font-weight: 800; letter-spacing: 1.4px; text-transform: uppercase; }
+    .top-title { margin: 1px 0 0; font: 700 27px/1.15 "Cormorant Garamond", Georgia, serif; color: var(--ink); }
+    .top-actions { display: flex; align-items: center; gap: 10px; }
+    .mobile-label { display: none; }
+    .today-label { color: var(--muted); font-size: 12px; white-space: nowrap; }
+    .primary-btn, .soft-btn, .outline-btn, .danger-btn { min-height: 42px; padding: 9px 16px; border: 0; border-radius: 13px; font-size: 13px; font-weight: 800; cursor: pointer; transition: transform .15s ease, filter .15s ease, background .15s ease; }
+    .primary-btn { color: white; background: var(--deep); box-shadow: 0 8px 18px rgba(120, 59, 84, .18); }
+    .primary-btn:hover, .soft-btn:hover, .outline-btn:hover, .danger-btn:hover { transform: translateY(-1px); filter: brightness(1.04); }
+    .soft-btn { color: var(--deep); background: var(--petal); }
+    .outline-btn { color: var(--deep); background: var(--surface); border: 1px solid var(--line); }
+    .danger-btn { color: var(--danger); background: var(--danger-bg); }
+    .icon-btn { width: 37px; height: 37px; padding: 0; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--ink); cursor: pointer; }
+    .content { width: min(1440px, 100%); margin: 0 auto; padding: 27px clamp(18px, 4vw, 46px) 56px; }
+    .welcome { position: relative; overflow: hidden; min-height: 205px; padding: clamp(24px, 4vw, 38px); display: flex; align-items: center; justify-content: space-between; gap: 20px; border-radius: 28px; color: white; background: linear-gradient(115deg, #653249 0%, #8c4963 56%, #bc718b 100%); box-shadow: 0 22px 52px rgba(120, 59, 84, .16); }
+    .welcome::before, .welcome::after { content: ""; position: absolute; border-radius: 50%; border: 1px solid rgba(255,255,255,.17); pointer-events: none; }
+    .welcome::before { width: 300px; height: 300px; right: 2%; top: -150px; }
+    .welcome::after { width: 220px; height: 220px; right: 9%; bottom: -145px; }
+    .welcome-copy { position: relative; z-index: 1; max-width: 580px; }
+    .welcome-kicker { color: rgba(255,255,255,.76); font-size: 10px; font-weight: 800; letter-spacing: 1.7px; text-transform: uppercase; }
+    .welcome h2 { margin: 6px 0 8px; font: 600 clamp(31px, 4.3vw, 48px)/1 "Cormorant Garamond", Georgia, serif; }
+    .welcome p { max-width: 480px; margin: 0 0 18px; color: rgba(255,255,255,.82); font-size: 13px; }
+    .welcome .primary-btn { color: #5a293e; background: #fff7f7; box-shadow: none; }
+    .welcome-art { position: relative; z-index: 1; width: 125px; height: 125px; flex: 0 0 125px; display: grid; place-items: center; border: 1px solid rgba(255,255,255,.28); border-radius: 50%; background: radial-gradient(circle at 35% 30%, rgba(255,255,255,.24), rgba(255,255,255,.04) 62%); font-size: 55px; animation: float 6s ease-in-out infinite; }
+    @keyframes float { 50% { transform: translateY(-6px) rotate(4deg); } }
+    .stats-grid { margin: 18px 0 25px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+    .stat-card { min-height: 119px; padding: 17px 18px; border: 1px solid var(--line); border-radius: 20px; background: var(--surface); box-shadow: 0 7px 24px rgba(83,45,61,.035); }
+    .stat-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .stat-label { color: var(--muted); font-size: 12px; }
+    .stat-icon { width: 29px; height: 29px; display: grid; place-items: center; border-radius: 10px; background: var(--petal); color: var(--deep); font-size: 14px; }
+    .stat-value { margin-top: 8px; color: var(--ink); font: 700 30px/1 "Cormorant Garamond", Georgia, serif; }
+    .stat-foot { margin-top: 4px; color: var(--muted); font-size: 10px; }
+    .section-heading { margin: 27px 0 12px; display: flex; align-items: end; justify-content: space-between; gap: 12px; }
+    .section-heading h2, .page-heading { margin: 0; color: var(--ink); font: 700 29px/1.12 "Cormorant Garamond", Georgia, serif; }
+    .section-heading p { margin: 3px 0 0; color: var(--muted); font-size: 12px; }
+    .text-link { padding: 6px; border: 0; background: transparent; color: var(--deep); font-size: 12px; font-weight: 800; cursor: pointer; }
+    .home-columns { display: grid; grid-template-columns: minmax(0,1.45fr) minmax(280px,.85fr); gap: 16px; }
+    .panel { min-width: 0; padding: 20px; border: 1px solid var(--line); border-radius: 22px; background: var(--surface); box-shadow: 0 7px 24px rgba(83,45,61,.035); }
+    .panel-title { margin: 0; font-size: 15px; font-weight: 800; }
+    .panel-subtitle { margin: 3px 0 0; color: var(--muted); font-size: 11px; }
+    .agenda-list { margin-top: 15px; display: grid; gap: 9px; }
+    .agenda-item { padding: 12px; display: grid; grid-template-columns: 58px minmax(0,1fr) auto; align-items: center; gap: 11px; border-radius: 15px; background: var(--surface-2); }
+    .agenda-time { color: var(--deep); font-size: 14px; font-weight: 800; }
+    .agenda-name { overflow: hidden; color: var(--ink); font-size: 13px; font-weight: 800; text-overflow: ellipsis; white-space: nowrap; }
+    .agenda-service { overflow: hidden; color: var(--muted); font-size: 10px; text-overflow: ellipsis; white-space: nowrap; }
+    .agenda-price { color: var(--deep); font-size: 12px; font-weight: 800; white-space: nowrap; }
+    .empty-state { padding: 28px 15px; color: var(--muted); text-align: center; font-size: 12px; }
+    .stock-preview { display: grid; gap: 11px; margin-top: 15px; }
+    .stock-mini { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding-bottom: 10px; border-bottom: 1px solid var(--line); }
+    .stock-mini:last-child { padding-bottom: 0; border-bottom: 0; }
+    .stock-mini-name { font-size: 12px; font-weight: 800; }
+    .stock-mini-meta { margin-top: 2px; color: var(--muted); font-size: 10px; }
+    .pill { display: inline-flex; align-items: center; gap: 5px; padding: 5px 9px; border-radius: 99px; background: var(--warn-bg); color: var(--warn); font-size: 10px; font-weight: 800; white-space: nowrap; }
+    .pill.done { background: var(--ok-bg); color: var(--ok); }
+    .pill.cancelled { background: var(--danger-bg); color: var(--danger); }
+    .page-view { display: none; }
+    .page-view.active { display: block; animation: appear .25s ease both; }
+    @keyframes appear { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: none; } }
+    .page-head { margin-bottom: 18px; display: flex; align-items: end; justify-content: space-between; gap: 15px; }
+    .page-head p { margin: 5px 0 0; color: var(--muted); font-size: 12px; }
+    .toolbar { margin: 0 0 14px; display: flex; flex-wrap: wrap; align-items: center; gap: 9px; }
+    .field, .select-field { min-height: 42px; padding: 9px 12px; border: 1px solid var(--line); border-radius: 13px; background: var(--surface); color: var(--ink); }
+    .field::placeholder { color: var(--muted); }
+    .search-field { min-width: min(300px, 100%); flex: 1 1 190px; }
+    .table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 18px; background: var(--surface); }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    th { padding: 11px 13px; background: var(--surface-2); color: var(--muted); font-size: 10px; font-weight: 800; letter-spacing: .35px; text-align: left; white-space: nowrap; }
+    td { padding: 12px 13px; border-top: 1px solid var(--line); vertical-align: middle; }
+    .cell-main { font-weight: 800; }
+    .cell-sub { margin-top: 2px; color: var(--muted); font-size: 10px; }
+    .row-actions { display: flex; align-items: center; gap: 5px; }
+    .row-actions button { min-height: 31px; padding: 5px 9px; border: 1px solid var(--line); border-radius: 9px; background: var(--surface); color: var(--deep); font-size: 10px; font-weight: 800; cursor: pointer; white-space: nowrap; }
+    .row-actions button[data-action="cancel"] { color: var(--danger); }
+    .client-grid, .service-grid, .master-grid, .material-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; }
+    .person-card, .service-card, .master-card, .material-card { padding: 17px; border: 1px solid var(--line); border-radius: 19px; background: var(--surface); box-shadow: 0 7px 24px rgba(83,45,61,.035); }
+    button.person-card { width: 100%; color: var(--ink); font: inherit; }
+    .person-top, .service-top, .material-top { display: flex; align-items: start; justify-content: space-between; gap: 12px; }
+    .person-avatar { width: 43px; height: 43px; flex: 0 0 43px; display: grid; place-items: center; border-radius: 15px; background: var(--petal); color: var(--deep); font: 700 20px "Cormorant Garamond", Georgia, serif; }
+    .person-name, .service-name, .material-name { font-size: 14px; font-weight: 800; }
+    .muted-text { color: var(--muted); font-size: 11px; }
+    .person-phone { margin-top: 4px; color: var(--muted); font-size: 11px; }
+    .person-stats { margin-top: 14px; padding-top: 12px; display: flex; justify-content: space-between; gap: 8px; border-top: 1px solid var(--line); color: var(--muted); font-size: 10px; }
+    .category-chip { display: inline-block; padding: 4px 9px; border-radius: 99px; background: var(--petal); color: var(--deep); font-size: 10px; font-weight: 800; }
+    .service-icon { width: 43px; height: 43px; display: grid; place-items: center; border-radius: 15px; background: var(--surface-2); font-size: 22px; }
+    .service-name { margin-top: 12px; font: 700 21px/1.05 "Cormorant Garamond", Georgia, serif; color: var(--ink); }
+    .service-description { min-height: 33px; margin: 6px 0 12px; color: var(--muted); font-size: 11px; }
+    .service-bottom { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .service-price { color: var(--deep); font: 700 23px "Cormorant Garamond", Georgia, serif; white-space: nowrap; }
+    .master-card { display: flex; align-items: center; gap: 13px; }
+    .master-art { width: 54px; height: 54px; flex: 0 0 54px; display: grid; place-items: center; border-radius: 20px; color: var(--deep); background: linear-gradient(145deg, var(--petal), var(--surface-2)); font-size: 25px; }
+    .master-info { min-width: 0; flex: 1; }
+    .master-name { font-size: 14px; font-weight: 800; }
+    .master-specialty { margin-top: 2px; color: var(--deep); font-size: 11px; font-weight: 700; }
+    .master-pay { margin-top: 4px; color: var(--muted); font-size: 10px; }
+    .material-card.low { border-color: color-mix(in srgb, var(--warn) 35%, var(--line)); background: color-mix(in srgb, var(--warn-bg) 33%, var(--surface)); }
+    .material-quantity { margin: 15px 0 11px; color: var(--deep); font: 700 28px/1 "Cormorant Garamond", Georgia, serif; }
+    .meter { height: 7px; overflow: hidden; border-radius: 99px; background: var(--petal); }
+    .meter span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--rose), var(--deep)); }
+    .material-card.low .meter span { background: var(--warn); }
+    .material-controls { margin-top: 13px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .stepper { display: flex; align-items: center; gap: 8px; }
+    .stepper button { width: 31px; height: 31px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--deep); font-size: 17px; cursor: pointer; }
+    .stepper strong { min-width: 19px; text-align: center; font-size: 12px; }
+    .report-banner { margin-bottom: 15px; padding: 20px 22px; border-radius: 20px; background: linear-gradient(110deg, #653249, #a15873); color: white; }
+    .report-banner span { color: rgba(255,255,255,.75); font-size: 11px; }
+    .report-banner strong { display: block; margin-top: 3px; font: 700 34px/1.1 "Cormorant Garamond", Georgia, serif; }
+    .report-grid { display: grid; grid-template-columns: minmax(0,1.1fr) minmax(280px,.9fr); gap: 14px; }
+    .chart { display: grid; gap: 10px; margin-top: 14px; }
+    .chart-row { display: grid; grid-template-columns: 48px minmax(50px,1fr) 90px; align-items: center; gap: 9px; color: var(--muted); font-size: 10px; }
+    .chart-track { height: 10px; border-radius: 99px; background: var(--petal); overflow: hidden; }
+    .chart-track span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--rose), var(--deep)); }
+    .chart-total { color: var(--ink); text-align: right; font-weight: 800; white-space: nowrap; }
+    .report-note { margin: 10px 0 14px; color: var(--muted); font-size: 10px; line-height:1.55; }
+    .report-grid > .panel { min-width: 0; }
+    .report-date-field { display:grid; gap:4px; color:var(--muted); font-size:10px; font-weight:800; }
+    .report-date-field input { min-height:40px; padding:8px 10px; border:1px solid var(--line); border-radius:11px; background:var(--surface); color:var(--ink); }
+    .report-period button[aria-pressed="true"] { background:var(--deep); color:#fff; }
+    .report-error { min-height:17px; margin:-5px 0 10px; color:var(--danger); font-size:11px; }
+    .report-table-title { margin:0; color:var(--ink); font:700 22px/1.15 "Cormorant Garamond",Georgia,serif; }
+    .report-status-list { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:9px; margin-top:14px; }
+    .report-status-card { padding:12px; border:1px solid var(--line); border-radius:13px; background:var(--surface-2); }
+    .report-status-card span { display:block; color:var(--muted); font-size:10px; }
+    .report-status-card strong { display:block; margin-top:3px; color:var(--ink); font:700 23px/1.1 "Cormorant Garamond",Georgia,serif; }
+    .report-progress { min-width:90px; height:8px; overflow:hidden; border-radius:99px; background:var(--petal); }
+    .report-progress span { display:block; height:100%; border-radius:inherit; background:linear-gradient(90deg,var(--rose),var(--deep)); }
+    .report-full { grid-column:1/-1; }
+    .report-cell-note { display:block; margin-top:2px; color:var(--muted); font-size:9px; }
+    .toast { position: fixed; z-index: 100; right: 20px; bottom: 22px; max-width: min(390px, calc(100vw - 40px)); padding: 13px 17px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); color: var(--ink); box-shadow: var(--shadow); font-size: 12px; font-weight: 800; opacity: 0; transform: translateY(12px); pointer-events: none; transition: opacity .2s ease, transform .2s ease; }
+    .toast.show { opacity: 1; transform: none; }
+    dialog { width: min(610px, calc(100% - 28px)); max-height: min(90vh, 820px); padding: 0; overflow: auto; border: 1px solid var(--line); border-radius: 24px; background: var(--surface); color: var(--ink); box-shadow: 0 32px 100px rgba(30,14,22,.28); }
+    dialog::backdrop { background: rgba(32, 18, 25, .48); backdrop-filter: blur(4px); }
+    .dialog-head { position: sticky; z-index: 2; top: 0; padding: 18px 21px 14px; display: flex; align-items: start; justify-content: space-between; gap: 12px; background: var(--surface); border-bottom: 1px solid var(--line); }
+    .dialog-head h2 { margin: 0; font: 700 26px/1.1 "Cormorant Garamond", Georgia, serif; }
+    .dialog-head p { margin: 4px 0 0; color: var(--muted); font-size: 11px; }
+    .dialog-body { padding: 17px 21px 21px; }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .form-field { min-width: 0; }
+    .form-field.full { grid-column: 1/-1; }
+    .form-field label { display: block; margin: 0 0 5px; color: var(--muted); font-size: 11px; font-weight: 800; }
+    .form-field input, .form-field select { width: 100%; min-height: 43px; padding: 9px 11px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg); color: var(--ink); }
+    .form-help { margin-top: 5px; color: var(--muted); font-size: 10px; }
+    .time-section { margin-top: 15px; }
+    .time-section > label { display: block; margin-bottom: 8px; color: var(--muted); font-size: 11px; font-weight: 800; }
+    .time-grid { display: grid; grid-template-columns: repeat(5, minmax(0,1fr)); gap: 7px; }
+    .time-slot { min-height: 36px; border: 1px solid var(--line); border-radius: 11px; background: var(--surface); color: var(--ink); font-size: 11px; font-weight: 800; cursor: pointer; }
+    .time-slot[aria-pressed="true"] { border-color: var(--deep); background: var(--deep); color: white; }
+    .time-slot:disabled { background: var(--surface-2); color: var(--muted); text-decoration: line-through; opacity: .6; cursor: not-allowed; }
+    .price-summary { margin-top: 14px; padding: 12px 14px; display: flex; justify-content: space-between; gap: 10px; border-radius: 13px; background: var(--surface-2); font-size: 12px; }
+    .price-summary strong { color: var(--deep); }
+    .dialog-error { min-height: 17px; margin-top: 6px; color: var(--danger); font-size: 10px; }
+    .dialog-actions { margin-top: 12px; display: flex; justify-content: flex-end; gap: 8px; }
+    .payment-options { display: grid; grid-template-columns: repeat(3,1fr); gap: 8px; }
+    .pay-option { position: relative; }
+    .pay-option input { position: absolute; opacity: 0; }
+    .pay-option span { min-height: 63px; padding: 9px; display: grid; place-items: center; border: 1px solid var(--line); border-radius: 13px; background: var(--surface); color: var(--muted); text-align: center; font-size: 11px; font-weight: 800; cursor: pointer; }
+    .pay-option input:checked + span { border-color: var(--deep); background: var(--petal); color: var(--deep); }
+    .saved-card-area { margin-top: 12px; padding: 12px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface-2); }
+    .saved-card-head { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:8px; font-size:11px; font-weight:800; }
+    .saved-card-list { display:grid; gap:7px; }
+    .saved-card-choice { display:flex; align-items:center; gap:9px; padding:9px 10px; border:1px solid var(--line); border-radius:11px; background:var(--surface); font-size:11px; cursor:pointer; }
+    .saved-card-choice input { accent-color:var(--deep); }
+    .safe-note { margin:9px 0 0; color:var(--muted); font-size:10px; line-height:1.5; }
+    .portfolio-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:15px; }
+    .portfolio-card { overflow:hidden; border:1px solid var(--line); border-radius:19px; background:var(--surface); box-shadow:var(--shadow); }
+    .portfolio-art { position:relative; min-height:205px; overflow:hidden; display:grid; place-items:center; background:linear-gradient(145deg,#f2d8dd,#c78e9e 55%,#6b3f51); color:white; }
+    .portfolio-art::before,.portfolio-art::after { content:""; position:absolute; width:175px; height:175px; border:1px solid rgba(255,255,255,.34); border-radius:50%; }
+    .portfolio-art::after { width:125px; height:125px; }
+    .portfolio-art img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+    .portfolio-art .portfolio-emoji { position:relative; z-index:1; font-size:62px; filter:drop-shadow(0 10px 15px #4c263766); }
+    .portfolio-tag { position:absolute; z-index:2; left:11px; top:11px; padding:6px 9px; border:1px solid #ffffff60; border-radius:99px; background:#38252bd9; color:white; font-size:9px; font-weight:800; }
+    .portfolio-info { padding:14px; }
+    .portfolio-info h3 { margin:0; color:var(--ink); font-family:"Cormorant Garamond",Georgia,serif; font-size:23px; }
+    .portfolio-info p { margin:4px 0 12px; color:var(--muted); font-size:11px; }
+    .portfolio-meta { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+    .portfolio-master { color:var(--deep); font-size:10px; font-weight:800; }
+    .portfolio-empty { grid-column:1/-1; padding:24px; border:1px dashed var(--line); border-radius:16px; color:var(--muted); text-align:center; }
+    .model-intro { max-width:780px; color:var(--muted); font-size:12px; line-height:1.65; }
+    .model-toolbar { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin:16px 0 12px; }
+    .model-toolbar .soft-btn[aria-pressed="true"] { background:var(--deep); color:#fff; }
+    .model-stage { position:relative; min-height:520px; overflow:hidden; border:1px solid #dac8c8; border-radius:23px; background:radial-gradient(ellipse at 47% 39%,#fff9f5 0,#f2e4e1 49%,#dbcac4 100%); box-shadow:var(--shadow); }
+    #salon3d { display:block; width:100%; height:520px; touch-action:none; }
+    .model-hint { position:absolute; left:13px; bottom:12px; padding:8px 11px; border:1px solid #ffffffb5; border-radius:11px; background:#fffdf2d9; color:#67545a; font-size:10px; pointer-events:none; }
+    .model-fallback { position:absolute; inset:0; overflow:hidden; color:var(--deep); }
+    .model-fallback[hidden] { display:none; }
+    .model-fallback-scene { width:100%; height:100%; }
+    .model-fallback-scene svg { width:100%; height:100%; display:block; }
+    .model-fallback-card { position:absolute; top:12px; right:12px; max-width:245px; padding:12px 15px; border:1px solid #eddee2; border-radius:15px; background:#fffdf2ed; box-shadow:0 8px 24px #51394522; text-align:left; }
+    .model-fallback-card strong { display:block; margin-bottom:4px; font-family:"Cormorant Garamond",Georgia,serif; font-size:20px; }
+    .model-fallback-card p { margin:0; color:#876f78; font-size:10px; line-height:1.5; }
+    .mobile-nav { display: none; }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+    footer { padding: 20px 0 0; color: var(--muted); text-align: center; font-size: 10px; }
+    @media (max-width: 1100px) {
+      .app-shell { grid-template-columns: 218px minmax(0,1fr); }
+      .stats-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+      .home-columns, .report-grid { grid-template-columns: 1fr; }
+      .portfolio-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+    }
+    @media (max-width: 760px) {
+      .app-shell { display: block; }
+      .sidebar { display: none; }
+      .topbar { min-height: 70px; padding: 11px 16px; }
+      .top-title { font-size: 24px; }
+      .today-label { display: none; }
+      .desktop-label { display: none; }
+      .mobile-label { display: inline; }
+      .top-actions .primary-btn { min-height: 39px; padding: 8px 11px; font-size: 11px; }
+      .content { padding: 18px 15px 96px; }
+      .welcome { min-height: 190px; padding: 22px 20px; border-radius: 23px; }
+      .welcome-art { width: 70px; height: 70px; flex-basis: 70px; font-size: 33px; }
+      .welcome p { font-size: 11px; }
+      .stats-grid { gap: 9px; margin: 12px 0 22px; }
+      .stat-card { min-height: 101px; padding: 13px; border-radius: 17px; }
+      .stat-value { font-size: 26px; }
+      .panel { padding: 15px; }
+      .page-head { align-items: start; flex-direction: column; }
+      .mobile-nav { position: fixed; z-index: 25; right: 0; bottom: 0; left: 0; padding: 7px 5px calc(7px + env(safe-area-inset-bottom)); display: flex; justify-content: space-around; gap: 1px; background: color-mix(in srgb, var(--surface) 94%, transparent); border-top: 1px solid var(--line); backdrop-filter: blur(15px); }
+      .mobile-nav .nav-btn { min-width: 0; padding: 6px 5px; display: grid; justify-items: center; gap: 1px; border-radius: 12px; font-size: 9px; text-align: center; }
+      .mobile-nav .nav-icon { font-size: 17px; }
+      .toast { right: 12px; bottom: calc(82px + env(safe-area-inset-bottom)); }
+      .row-actions { flex-wrap: wrap; }
+      .portfolio-grid { grid-template-columns:1fr; }
+      .model-stage,#salon3d { min-height:390px; height:390px; }
+    }
+    @media (max-width: 450px) {
+      .welcome-art { position: absolute; right: 16px; top: 18px; opacity: .55; }
+      .welcome-copy { max-width: 100%; }
+      .welcome h2 { max-width: 230px; font-size: 34px; }
+      .time-grid { grid-template-columns: repeat(4,minmax(0,1fr)); }
+      .form-grid { grid-template-columns: 1fr; }
+      .form-field.full { grid-column: auto; }
+      .chart-row { grid-template-columns: 40px minmax(30px,1fr) 76px; gap: 6px; }
+      .chart-total { font-size: 9px; }
+      .agenda-item { grid-template-columns: 46px minmax(0,1fr) auto; gap: 7px; padding: 10px; }
+      .agenda-price { font-size: 10px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+    }
+    @media print {
+      .sidebar, .topbar, .mobile-nav, .toolbar, .row-actions, .text-link, .primary-btn, footer { display: none !important; }
+      .app-shell { display: block; }
+      .content { width: 100%; padding: 0; }
+      body { background: white; color: black; }
+      .page-view { display: none !important; }
+      .page-view.active { display: block !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" aria-label="Негізгі мәзір">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">✿</div>
+        <div><div class="brand-name">Rose Salon</div><div class="brand-caption">beauty workspace</div></div>
+      </div>
+      <div class="nav-label">Жұмыс кеңістігі</div>
+      <nav class="side-nav" id="sideNav"></nav>
+      <div class="side-bottom">
+        <div class="offline-pill"><span class="offline-dot"></span><span>Деректер осы браузерде</span></div>
+        <button class="theme-toggle" id="themeToggle" type="button"><span>🌙  Тақырыпты өзгерту</span><span id="themeState">Жарық</span></button>
+      </div>
+    </aside>
+
+    <div class="main-shell">
+      <header class="topbar">
+        <div>
+          <div class="top-eyebrow" id="pageEyebrow">САЛОН ЖҰМЫСЫН БАСҚАРУ</div>
+          <h1 class="top-title" id="pageTitle">Басты бет</h1>
+        </div>
+        <div class="top-actions">
+          <span class="today-label" id="headerDate"></span>
+          <button class="primary-btn" type="button" data-action="new-booking">＋ <span class="desktop-label">Жаңа жазылу</span><span class="mobile-label">Жазылу</span></button>
+        </div>
+      </header>
+
+      <main class="content">
+        <section class="page-view active" id="view-home" aria-labelledby="homeTitle">
+          <div class="welcome">
+            <div class="welcome-copy">
+              <div class="welcome-kicker">БҮГІНГІ ЖОСПАР</div>
+              <h2 id="homeTitle">Күніңіз әдемі өтсін 🌷</h2>
+              <p>Клиенттеріңізге көңіл бөліңіз, ал жазылулар мен салон есебі бір жерде реттеліп тұрады.</p>
+              <button class="primary-btn" type="button" data-action="new-booking">＋ Жазылуды жоспарлау</button>
+            </div>
+            <div class="welcome-art" aria-hidden="true">🌸</div>
+          </div>
+          <div class="stats-grid" id="statsGrid"></div>
+          <div class="home-columns">
+            <div class="panel">
+              <div class="section-heading" style="margin:0">
+                <div><h2 class="panel-title">Бүгінгі кесте</h2><p class="panel-subtitle">Салондағы келесі кездесулер</p></div>
+                <button class="text-link" type="button" data-view="bookings">Барлық жазылу →</button>
+              </div>
+              <div class="agenda-list" id="todayAgenda"></div>
+            </div>
+            <div class="panel">
+              <div class="section-heading" style="margin:0">
+                <div><h2 class="panel-title">Қоймаға назар</h2><p class="panel-subtitle">Ең төменгі қордан аз материалдар</p></div>
+                <button class="text-link" type="button" data-view="stock">Қойма →</button>
+              </div>
+              <div class="stock-preview" id="stockPreview"></div>
+            </div>
+          </div>
+          <div class="section-heading"><div><h2>Жылдам бөлімдер</h2><p>Күнделікті қажет беттерге бірден өтіңіз</p></div></div>
+          <div class="client-grid">
+            <button class="person-card" type="button" data-view="clients" style="text-align:left;cursor:pointer"><div class="person-name">♡ Клиенттер</div><div class="muted-text">Картотека мен адалдық жеңілдіктері</div></button>
+            <button class="person-card" type="button" data-view="services" style="text-align:left;cursor:pointer"><div class="person-name">✂ Қызметтер</div><div class="muted-text">Қызмет пен баға тізімі</div></button>
+            <button class="person-card" type="button" data-view="reports" style="text-align:left;cursor:pointer"><div class="person-name">▤ Есеп</div><div class="muted-text">Касса және мамандар түсімі</div></button>
+            <button class="person-card" type="button" data-view="portfolio" style="text-align:left;cursor:pointer"><div class="person-name">✧ Жұмыстар</div><div class="muted-text">Мамандар портфолиосын қарау</div></button>
+            <button class="person-card" type="button" data-view="model3d" style="text-align:left;cursor:pointer"><div class="person-name">◈ 3D салон</div><div class="muted-text">Интерьерді аралап көру</div></button>
+          </div>
+        </section>
+
+        <section class="page-view" id="view-bookings" aria-labelledby="bookingsTitle">
+          <div class="page-head"><div><h2 class="page-heading" id="bookingsTitle">Жазылулар</h2><p>Кездесулер, шеберлер және төлем мәртебесі</p></div><button class="primary-btn" type="button" data-action="new-booking">＋ Жаңа жазылу</button></div>
+          <div class="toolbar">
+            <input class="field search-field" id="bookingSearch" type="search" placeholder="Клиент, қызмет не шебер іздеу" aria-label="Жазылуларды іздеу">
+            <select class="select-field" id="bookingStatus" aria-label="Мәртебе бойынша сүзу"><option value="ALL">Барлық мәртебе</option><option value="PLANNED">Жоспарда</option><option value="DONE">Орындалды</option><option value="CANCELLED">Бас тартылды</option></select>
+            <input class="field" id="bookingDateFilter" type="date" aria-label="Күн бойынша сүзу">
+            <button class="soft-btn" type="button" data-action="clear-booking-filters">Сүзгіні тазарту</button>
+          </div>
+          <div class="table-wrap"><table><thead><tr><th>Күні</th><th>Уақыты</th><th>Клиент</th><th>Қызмет</th><th>Шебер</th><th>Сома</th><th>Күйі</th><th>Әрекет</th></tr></thead><tbody id="bookingRows"></tbody></table></div>
+          <div class="report-note">Кестедегі уақыт шебердің қызмет ұзақтығымен салыстырылады. Қабаттасқан жазылу сақталмайды.</div>
+        </section>
+
+        <section class="page-view" id="view-clients" aria-labelledby="clientsTitle">
+          <div class="page-head"><div><h2 class="page-heading" id="clientsTitle">Клиенттер</h2><p>Тұрақты қонақтар мен адалдық бағдарламасы</p></div><button class="primary-btn" type="button" data-action="new-client">＋ Клиент қосу</button></div>
+          <div class="toolbar"><input class="field search-field" id="clientSearch" type="search" placeholder="Аты немесе телефон нөмірі" aria-label="Клиенттерді іздеу"><span class="pill done">5 келу · 5% жеңілдік</span><span class="pill">10 келу · 10% жеңілдік</span></div>
+          <div class="client-grid" id="clientGrid"></div>
+        </section>
+
+        <section class="page-view" id="view-services" aria-labelledby="servicesTitle">
+          <div class="page-head"><div><h2 class="page-heading" id="servicesTitle">Қызметтер</h2><p>Баға, ұзақтық және қызмет бағыты</p></div></div>
+          <div class="toolbar"><input class="field search-field" id="serviceSearch" type="search" placeholder="Қызмет іздеу" aria-label="Қызметтерді іздеу"><select class="select-field" id="serviceCategory" aria-label="Қызмет санаты"></select></div>
+          <div class="service-grid" id="serviceGrid"></div>
+        </section>
+
+        <section class="page-view" id="view-masters" aria-labelledby="mastersTitle">
+          <div class="page-head"><div><h2 class="page-heading" id="mastersTitle">Мамандар</h2><p>Бағыты, тәжірибесі және түсім үлесі</p></div><button class="outline-btn" type="button" data-view="portfolio">Жұмыстарын көру →</button></div>
+          <div class="master-grid" id="masterGrid"></div>
+        </section>
+
+        <section class="page-view" id="view-portfolio" aria-labelledby="portfolioTitle">
+          <div class="page-head"><div><h2 class="page-heading" id="portfolioTitle">Мамандар портфолиосы</h2><p>Әр маманның үлгі және салонға қосылған жұмыстары</p></div><button class="primary-btn" type="button" data-action="portfolio-add">＋ Жұмыс қосу</button></div>
+          <div class="toolbar"><select class="select-field" id="portfolioMasterFilter" aria-label="Маман бойынша сүзу"></select><span class="pill">Жүктелген сурет осы браузерде ғана сақталады</span></div>
+          <div class="portfolio-grid" id="portfolioGrid"></div>
+        </section>
+
+        <section class="page-view" id="view-model3d" aria-labelledby="modelTitle">
+          <div class="page-head"><div><h2 class="page-heading" id="modelTitle">Rose Salon · 3D интерьер</h2><p>Суреттегі изометриялық салон интерьерінен шабыттанған</p></div><span class="pill">Three.js · интерактивті модель</span></div>
+          <p class="model-intro">Жұмсақ қызғылт-қоңыр қабырға, аркалы айналар, сөрелер, күту аймағы, қабылдау үстелі мен аспалы шамдар бөлшектермен жиналды. Тінтуірмен не сенсорлық экранмен бұрып, жақындатып көріңіз.</p>
+          <div class="model-toolbar" aria-label="Интерьер аймақтары">
+            <button class="soft-btn" type="button" data-zone="all" aria-pressed="true">Бүкіл салон</button><button class="soft-btn" type="button" data-zone="retail" aria-pressed="false">Өнім сөрелері</button><button class="soft-btn" type="button" data-zone="welcome" aria-pressed="false">Күту аймағы</button><button class="soft-btn" type="button" data-zone="styling" aria-pressed="false">Айна және орындықтар</button><button class="soft-btn" type="button" data-zone="reception" aria-pressed="false">Қабылдау үстелі</button>
+          </div>
+          <div class="model-stage" id="modelStage"><canvas id="salon3d" aria-label="Үш өлшемді Rose Salon интерьер. Бұрып көру үшін сүйреңіз, жақындату үшін айналдырыңыз."></canvas><div class="model-fallback" id="modelFallback"><div class="model-fallback-scene"><svg viewBox="0 0 960 560" role="img" aria-label="Rose Salon интерьерінің изометриялық көрінісі: арка айна, сөрелер, орындықтар және қабылдау үстелі"><defs><linearGradient id="fbFloor" x2="0.9" y2="1"><stop stop-color="#969693"/><stop offset="1" stop-color="#626766"/></linearGradient><linearGradient id="fbWall" x2="1" y2="1"><stop stop-color="#ead5d1"/><stop offset="1" stop-color="#b48d8c"/></linearGradient><linearGradient id="fbWood" x2="0" y2="1"><stop stop-color="#82585a"/><stop offset="1" stop-color="#4a3037"/></linearGradient><linearGradient id="fbRose" x2="0" y2="1"><stop stop-color="#d2a5a1"/><stop offset="1" stop-color="#9c6e72"/></linearGradient><radialGradient id="fbLamp"><stop stop-color="#fffdf3"/><stop offset=".7" stop-color="#ffebc9"/><stop offset="1" stop-color="#f9d9a4"/></radialGradient><pattern id="fbTile" width="58" height="40" patternUnits="userSpaceOnUse" patternTransform="skewY(-29)"><path d="M0 0H58M0 0V40" fill="none" stroke="#c5c3be" stroke-opacity=".34" stroke-width="1"/></pattern></defs>
+            <ellipse cx="486" cy="492" rx="410" ry="42" fill="#45383a" opacity=".14"/><polygon points="88,300 480,76 872,300 480,522" fill="#493a3d"/><polygon points="98,298 480,82 862,300 480,512" fill="url(#fbFloor)"/><polygon points="98,298 480,82 862,300 480,512" fill="url(#fbTile)"/>
+            <polygon points="98,298 480,82 480,231 98,451" fill="url(#fbWall)"/><polygon points="480,82 862,300 862,451 480,231" fill="#d6bdbb"/><path d="M98 298L480 82L862 300" fill="none" stroke="#493237" stroke-width="13" stroke-linejoin="round"/>
+            <path d="M125 294L455 108M125 328L455 142M125 362L455 176" stroke="#805b5d" stroke-width="5" opacity=".78"/><g fill="#eee0d8" stroke="#8a6c6c" stroke-width="2"><path d="M160 264l20-12v-32l-20 12z"/><path d="M195 244l18-11v-39l-18 11z"/><path d="M230 224l20-12v-31l-20 12z"/><path d="M267 203l18-11v-42l-18 11z"/><path d="M305 182l20-12v-35l-20 12z"/><path d="M343 160l18-11v-42l-18 11z"/></g>
+            <path d="M386 223V155a74 74 0 0 1 148 0v113z" fill="url(#fbWood)"/><path d="M404 226v-69a56 56 0 0 1 112 0v101z" fill="#d8c1bd" stroke="#f0ddda" stroke-width="7"/><path d="M410 197h100M410 174h100M416 151h88" stroke="#856164" stroke-width="6"/><g fill="#efe3dc"><circle cx="426" cy="181" r="5"/><circle cx="443" cy="181" r="5"/><circle cx="460" cy="181" r="5"/><circle cx="477" cy="181" r="5"/><circle cx="494" cy="181" r="5"/><circle cx="430" cy="158" r="5"/><circle cx="449" cy="158" r="5"/><circle cx="468" cy="158" r="5"/><circle cx="487" cy="158" r="5"/></g>
+            <path d="M525 111l287 163M525 143l287 163M525 175l287 163" stroke="#8e696a" stroke-width="5"/><g fill="#f0e2dc" stroke="#aa8a85" stroke-width="2"><path d="M567 154l15 8v-29l-15-8z"/><path d="M590 167l15 9v-35l-15-9z"/><path d="M614 181l15 8v-29l-15-9z"/><path d="M640 196l15 9v-37l-15-9z"/><path d="M667 211l15 8v-31l-15-9z"/><path d="M696 227l15 9v-37l-15-9z"/><path d="M727 245l15 9v-31l-15-9z"/><path d="M757 262l15 9v-36l-15-9z"/></g>
+            <g fill="none" stroke="#5a3b40" stroke-width="8"><path d="M551 285v-60a42 42 0 0 1 84 0v60"/><path d="M656 341v-60a42 42 0 0 1 84 0v60"/><path d="M752 395v-60a38 38 0 0 1 76 0v60"/></g><g fill="#e6dcda" stroke="#a9908d" stroke-width="3"><path d="M563 275v-47a30 30 0 0 1 60 0v47z"/><path d="M668 331v-47a30 30 0 0 1 60 0v47z"/><path d="M763 385v-45a27 27 0 0 1 54 0v45z"/></g>
+            <g fill="#c39094" stroke="#755359" stroke-width="3"><path d="M566 341l48 19v-20l-48-19z"/><path d="M670 395l49 20v-20l-49-20z"/><path d="M761 444l48 20v-20l-48-20z"/></g><g fill="#5b4146"><path d="M573 363v44h5v-42zM608 377v44h5v-42zM677 417v42h5v-40zM714 432v42h5v-40zM768 466v38h5v-36zM802 480v36h5v-34z"/></g>
+            <path d="M212 411l104-59 119 69-104 61z" fill="#d6c8c0" stroke="#f3e9e3" stroke-width="8"/><path d="M212 411l104-59v33l-104 59z" fill="#988681"/><path d="M316 385v-37l119 69v36z" fill="#b7a69f"/><path d="M240 426l79-45 61 35-80 46z" fill="#eee4dd"/><path d="M250 451v39M370 459v32M408 438v42" stroke="#564447" stroke-width="7"/>
+            <path d="M245 322l100-58 126 72-100 59z" fill="#e0d4ce" stroke="#fff4ec" stroke-width="7"/><path d="M245 322l100-58v44l-100 58z" fill="#856b69"/><path d="M345 308v-44l126 72v42z" fill="#b29a94"/><path d="M261 314l84-48 96 55-84 49z" fill="#f2e8e1"/><path d="M277 343v42M437 356v45" stroke="#65504f" stroke-width="7"/><rect x="350" y="297" width="37" height="25" rx="3" fill="#514449" transform="skewY(29)"/>
+            <path d="M210 358q0-16 18-20l73-8q17-2 22 10l11 26-81 47q-43 19-65-10l-17-22q-8-12 4-19z" fill="#d9d2cc" stroke="#f2eae6" stroke-width="5"/><path d="M181 376l41 19-2 37-42-20z" fill="#bcb3ac"/>
+            <g fill="none" stroke="#8b6a66" stroke-width="4"><path d="M169 439q0-74 54-105t54 3v105"/><path d="M194 453q0-73 53-105t53 5v89"/><path d="M220 468q0-69 51-100t52 4v67"/></g>
+            <g stroke="#6c5352" stroke-width="2"><path d="M329 91v53M607 113v60M727 178v52M515 231v52"/><circle cx="329" cy="153" r="14" fill="url(#fbLamp)"/><circle cx="607" cy="180" r="16" fill="url(#fbLamp)"/><circle cx="727" cy="239" r="13" fill="url(#fbLamp)"/><circle cx="515" cy="291" r="15" fill="url(#fbLamp)"/></g>
+            <g fill="#d4a2a0"><ellipse cx="357" cy="320" rx="7" ry="12"/><ellipse cx="377" cy="332" rx="7" ry="12"/><ellipse cx="408" cy="344" rx="7" ry="12"/><ellipse cx="291" cy="370" rx="7" ry="11"/><ellipse cx="317" cy="385" rx="7" ry="11"/></g>
+            </svg></div><div class="model-fallback-card"><strong id="modelFallbackTitle">3D көрініс жүктеліп жатыр…</strong><p id="modelFallbackMessage">Үш өлшемді модельді дайындап жатырмыз.</p></div></div><div class="model-hint">⟲ Сүйреу: бұру · Дөңгелек: масштаб · Екі саусақ: жылжыту</div></div>
+        </section>
+
+        <section class="page-view" id="view-stock" aria-labelledby="stockTitle">
+          <div class="page-head"><div><h2 class="page-heading" id="stockTitle">Қойма</h2><p>Қорды бақылап, материал кірісін тіркеңіз</p></div><button class="primary-btn" type="button" data-action="stock-in">＋ Материал кірісі</button></div>
+          <div class="toolbar"><input class="field search-field" id="stockSearch" type="search" placeholder="Материал атауы" aria-label="Материалдарды іздеу"><select class="select-field" id="stockFilter" aria-label="Қор деңгейі"><option value="ALL">Барлық материал</option><option value="LOW">Қоры аз</option><option value="OK">Қоры жеткілікті</option></select></div>
+          <div class="material-grid" id="materialGrid"></div>
+          <div class="report-note">Қызмет төлемі аяқталғанда жұмсалған материал автоматты түрде қоймадан шегеріледі.</div>
+        </section>
+
+        <section class="page-view" id="view-reports" aria-labelledby="reportsTitle">
+          <div class="page-head"><div><h2 class="page-heading" id="reportsTitle">Толық есеп және аналитика</h2><p>Касса, шығын, жазылулар, мамандар, қызметтер, клиенттер және материалдар</p></div><div class="toolbar" style="margin:0"><button class="primary-btn" type="button" data-action="expense-add">＋ Шығын енгізу</button><button class="outline-btn" type="button" data-action="export-report-csv">Есепті CSV жүктеу</button><button class="soft-btn" type="button" data-action="export-data">Дерек көшірмесі</button></div></div>
+          <div class="toolbar report-period" aria-label="Есеп кезеңін таңдау"><button class="soft-btn" type="button" data-action="report-range" data-range="7">7 күн</button><button class="soft-btn" type="button" data-action="report-range" data-range="30">30 күн</button><button class="soft-btn" type="button" data-action="report-range" data-range="month">Осы ай</button><button class="soft-btn" type="button" data-action="report-range" data-range="all">Барлық уақыт</button><label class="report-date-field">Басталу күні<input id="reportFrom" type="date" aria-label="Есептің басталу күні"></label><label class="report-date-field">Аяқталу күні<input id="reportTo" type="date" aria-label="Есептің аяқталу күні"></label><span class="pill" id="reportPeriodLabel">—</span></div>
+          <div class="report-error" id="reportRangeError" role="status" aria-live="polite"></div>
+          <div class="stats-grid" id="reportStats"></div>
+          <div class="report-banner"><span>Таңдалған кезеңдегі нақты түсім · <span id="reportPeriodCaption">—</span></span><strong id="reportTotal">0 ₸</strong></div>
+          <p class="report-note">Пайда болжамы = касса − тіркелген шығын − мастердің келісімдегі үлесі. Материалдың құны не басқа шығын тіркелмесе, көрсеткіш те болжамды болады. Мастер үлесін шығынға қайта енгізсеңіз, екі рет шегеріледі.</p>
+          <div class="report-status-list" id="reportStatusSummary"></div>
+          <div class="report-grid">
+            <div class="panel"><h3 class="panel-title">Күндер бойынша түсім</h3><p class="panel-subtitle">Төлемі аяқталған қызметтер</p><div class="chart" id="revenueChart"></div></div>
+            <div class="panel"><h3 class="panel-title">Төлем әдістері</h3><p class="panel-subtitle">Орындалған қызметтердің саны мен түсімі</p><div class="table-wrap" style="margin-top:13px"><table><thead><tr><th>Әдіс</th><th>Саны</th><th>Түсім</th><th>Үлес</th></tr></thead><tbody id="paymentRows"></tbody></table></div><p class="report-note">Төлем әдісі касса есебіне белгіленеді; бұл нұсқа ақша аудармайды.</p></div>
+            <div class="panel"><h3 class="panel-title">Қызметтер бойынша сату</h3><p class="panel-subtitle">Ең көп орындалған қызметтер</p><div class="table-wrap" style="margin-top:13px"><table><thead><tr><th>Қызмет</th><th>Саны</th><th>Түсім</th><th>Касса үлесі</th></tr></thead><tbody id="serviceReportRows"></tbody></table></div></div>
+            <div class="panel"><h3 class="panel-title">Материал шығыны</h3><p class="panel-subtitle">Қызметке бекітілген нормо бойынша есептелді</p><div class="table-wrap" style="margin-top:13px"><table><thead><tr><th>Материал</th><th>Шығын</th><th>Қазір қоймада</th></tr></thead><tbody id="materialReportRows"></tbody></table></div><p class="report-note">Нақты шығын енгізілмеген қызметтер бұл тізімге кірмейді.</p></div>
+            <div class="panel"><h3 class="panel-title">Салон шығындары</h3><p class="panel-subtitle">Кезеңде тіркелген шығындар</p><div class="table-wrap" style="margin-top:13px"><table><thead><tr><th>Күні</th><th>Санат / атауы</th><th>Сома</th><th>Әрекет</th></tr></thead><tbody id="expenseReportRows"></tbody></table></div><p class="report-note" id="expenseReportTotal">Есептелген жалпы шығын: 0 ₸</p></div>
+            <div class="panel"><h3 class="panel-title">Тұрақты клиенттер</h3><p class="panel-subtitle">Таңдалған уақытта келген клиенттер</p><div class="table-wrap" style="margin-top:13px"><table><thead><tr><th>Клиент</th><th>Келуі</th><th>Түсім</th></tr></thead><tbody id="clientReportRows"></tbody></table></div></div>
+            <div class="panel"><h3 class="panel-title">Мамандар нәтижесі</h3><p class="panel-subtitle">Түсім мен келісімдегі үлес бойынша есептік төлем</p><div class="table-wrap" style="margin-top:13px"><table><thead><tr><th>Маман</th><th>Қызмет</th><th>Түсім</th><th>Үлес</th><th>Есептік төлем</th></tr></thead><tbody id="masterRevenueRows"></tbody></table></div></div>
+            <div class="panel report-full"><h3 class="panel-title">Жазылулар тізімі</h3><p class="panel-subtitle">Таңдалған кезеңдегі барлық мәртебе</p><div class="table-wrap" style="margin-top:13px"><table><thead><tr><th>Күні / уақыты</th><th>Клиент</th><th>Қызмет</th><th>Маман</th><th>Сома</th><th>Төлем</th><th>Мәртебесі</th></tr></thead><tbody id="reportBookingRows"></tbody></table></div></div>
+          </div>
+        </section>
+        <footer>Rose Salon · салон жұмысын реттеуге арналған офлайн басқару орталығы</footer>
+      </main>
+    </div>
+  </div>
+  <nav class="mobile-nav" id="mobileNav" aria-label="Мобильді мәзір"></nav>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <dialog id="bookingDialog" aria-labelledby="bookingDialogTitle">
+    <div class="dialog-head"><div><h2 id="bookingDialogTitle">Жаңа жазылу</h2><p>Қызмет, маман және бос уақытты таңдаңыз</p></div><button class="icon-btn" type="button" data-close="bookingDialog" aria-label="Жабу">×</button></div>
+    <form id="bookingForm" class="dialog-body">
+      <div class="form-grid">
+        <div class="form-field full"><label for="bookingClient">Клиент</label><select id="bookingClient" required></select><div class="form-help">Жаңа адам болса, тізімнен «Жаңа клиент» таңдаңыз.</div></div>
+        <div class="form-field full" id="newClientFields" hidden>
+          <div class="form-grid"><div class="form-field"><label for="newClientName">Аты-жөні</label><input id="newClientName" autocomplete="name" placeholder="Мысалы, Айнұр Серікқызы"></div><div class="form-field"><label for="newClientPhone">Телефон</label><input id="newClientPhone" type="tel" autocomplete="tel" placeholder="+7 7XX XXX XX XX"></div></div>
+        </div>
+        <div class="form-field"><label for="bookingService">Қызмет</label><select id="bookingService" required></select></div>
+        <div class="form-field"><label for="bookingMaster">Шебер</label><select id="bookingMaster" required></select></div>
+        <div class="form-field full"><label for="bookingDate">Күні</label><input id="bookingDate" type="date" required></div>
+      </div>
+      <div class="time-section"><label>Бос уақыт <span class="muted-text">· сызылған уақыт бос емес</span></label><div class="time-grid" id="bookingSlots"></div></div>
+      <div class="price-summary"><span id="bookingPriceLabel">Қызмет пен клиентті таңдаңыз</span><strong id="bookingPrice">—</strong></div>
+      <div class="dialog-error" id="bookingError" aria-live="polite"></div>
+      <div class="dialog-actions"><button class="outline-btn" type="button" data-close="bookingDialog">Болдырмау</button><button class="primary-btn" id="saveBooking" type="submit" disabled>Жазылуды сақтау</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="clientDialog" aria-labelledby="clientDialogTitle">
+    <div class="dialog-head"><div><h2 id="clientDialogTitle">Жаңа клиент</h2><p>Клиент дерегі осы браузерде сақталады</p></div><button class="icon-btn" type="button" data-close="clientDialog" aria-label="Жабу">×</button></div>
+    <form id="clientForm" class="dialog-body">
+      <div class="form-grid"><div class="form-field full"><label for="clientNameInput">Аты-жөні</label><input id="clientNameInput" required autocomplete="name"></div><div class="form-field full"><label for="clientPhoneInput">Телефон нөмірі</label><input id="clientPhoneInput" type="tel" required autocomplete="tel" placeholder="+7 7XX XXX XX XX"></div></div>
+      <div class="dialog-error" id="clientError" aria-live="polite"></div><div class="dialog-actions"><button class="outline-btn" type="button" data-close="clientDialog">Болдырмау</button><button class="primary-btn" type="submit">Клиентті сақтау</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="paymentDialog" aria-labelledby="paymentDialogTitle">
+    <div class="dialog-head"><div><h2 id="paymentDialogTitle">Қызметті аяқтау</h2><p id="paymentSummary">Төлем әдісін таңдаңыз</p></div><button class="icon-btn" type="button" data-close="paymentDialog" aria-label="Жабу">×</button></div>
+    <form id="paymentForm" class="dialog-body">
+      <input type="hidden" id="paymentBookingId">
+      <div class="payment-options">
+        <label class="pay-option"><input type="radio" name="payMethod" value="CASH" checked><span>💵<br>Қолма-қол</span></label>
+        <label class="pay-option"><input type="radio" name="payMethod" value="CARD"><span>💳<br>Карта</span></label>
+        <label class="pay-option"><input type="radio" name="payMethod" value="QR"><span>▦<br>QR төлем</span></label>
+      </div>
+      <div class="saved-card-area"><div class="saved-card-head"><span>💳 Тіркелген демо карта</span><button class="text-link" type="button" data-action="add-demo-card">＋ Картаны тіркеу</button></div><div class="saved-card-list" id="payCardPicker"></div><p class="safe-note">Демо режим: ақша аударылмайды. Нақты карта нөмірі мен CVV бұл сайтта жиналмайды.</p></div>
+      <div class="dialog-error" id="paymentError" aria-live="polite"></div><div class="dialog-actions"><button class="outline-btn" type="button" data-close="paymentDialog">Қайту</button><button class="primary-btn" type="submit">Төлемді белгілеу</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="cardDialog" aria-labelledby="cardDialogTitle">
+    <div class="dialog-head"><div><h2 id="cardDialogTitle">Демо картаны тіркеу</h2><p>Тек карта бренді мен атауы сақталады</p></div><button class="icon-btn" type="button" data-close="cardDialog" aria-label="Жабу">×</button></div>
+    <form id="cardForm" class="dialog-body"><div class="form-grid"><div class="form-field"><label for="cardBrand">Карта түрі</label><select id="cardBrand"><option>Visa</option><option>Mastercard</option></select></div><div class="form-field"><label for="cardLabel">Көрінетін атауы</label><input id="cardLabel" maxlength="24" placeholder="Мысалы, Салон картасы" required></div></div><p class="safe-note">Карта нөмірін, жарамдылық мерзімін немесе CVV енгізбеңіз. Нақты төлем үшін банк провайдерінің қорғалған беті керек.</p><div class="dialog-error" id="cardError" aria-live="polite"></div><div class="dialog-actions"><button class="outline-btn" type="button" data-close="cardDialog">Болдырмау</button><button class="primary-btn" type="submit">Демо картаны сақтау</button></div></form>
+  </dialog>
+
+  <dialog id="portfolioDialog" aria-labelledby="portfolioDialogTitle">
+    <div class="dialog-head"><div><h2 id="portfolioDialogTitle">Портфолиоға жұмыс қосу</h2><p>Сурет құрылғыңызда қалады, серверге жіберілмейді</p></div><button class="icon-btn" type="button" data-close="portfolioDialog" aria-label="Жабу">×</button></div>
+    <form id="portfolioForm" class="dialog-body"><div class="form-grid"><div class="form-field"><label for="portfolioMaster">Маман</label><select id="portfolioMaster" required></select></div><div class="form-field"><label for="portfolioService">Қызмет түрі</label><input id="portfolioService" maxlength="42" placeholder="Мысалы, Гель-лак дизайн" required></div><div class="form-field full"><label for="portfolioCaption">Жұмыс атауы</label><input id="portfolioCaption" maxlength="56" placeholder="Нәзік қызғылт реңк" required></div><div class="form-field full"><label for="portfolioImage">Жұмыстың суреті</label><input id="portfolioImage" type="file" accept="image/*" required><div class="form-help">JPG, PNG немесе WEBP · ең көбі 12 MB. Сурет браузерде кішірейтіліп сақталады.</div></div></div><div class="dialog-error" id="portfolioError" aria-live="polite"></div><div class="dialog-actions"><button class="outline-btn" type="button" data-close="portfolioDialog">Болдырмау</button><button class="primary-btn" type="submit">Жұмысты сақтау</button></div></form>
+  </dialog>
+
+  <dialog id="expenseDialog" aria-labelledby="expenseDialogTitle">
+    <div class="dialog-head"><div><h2 id="expenseDialogTitle">Салон шығынын тіркеу</h2><p>Есепке нақты шыққан соманы енгізіңіз</p></div><button class="icon-btn" type="button" data-close="expenseDialog" aria-label="Жабу">×</button></div>
+    <form id="expenseForm" class="dialog-body"><div class="form-grid"><div class="form-field"><label for="expenseDate">Шығын күні</label><input id="expenseDate" type="date" required></div><div class="form-field"><label for="expenseCategory">Санат</label><select id="expenseCategory"><option>Жалдау ақысы</option><option>Коммуналдық төлем</option><option>Материал сатып алу</option><option>Жарнама</option><option>Жалақы және сыйақы</option><option>Құрал-жабдық</option><option>Басқа</option></select></div><div class="form-field full"><label for="expenseName">Шығын атауы</label><input id="expenseName" maxlength="72" placeholder="Мысалы, желтоқсан айының жалдау ақысы" required></div><div class="form-field full"><label for="expenseAmount">Сома (₸)</label><input id="expenseAmount" type="number" min="1" step="1" required placeholder="0"></div></div><div class="dialog-error" id="expenseError" aria-live="polite"></div><div class="dialog-actions"><button class="outline-btn" type="button" data-close="expenseDialog">Болдырмау</button><button class="primary-btn" type="submit">Шығынды сақтау</button></div></form>
+  </dialog>
+
+  <dialog id="stockDialog" aria-labelledby="stockDialogTitle">
+    <div class="dialog-head"><div><h2 id="stockDialogTitle">Қоймаға кіріс</h2><p>Жаңа материал қосыңыз немесе бар қорды толықтырыңыз</p></div><button class="icon-btn" type="button" data-close="stockDialog" aria-label="Жабу">×</button></div>
+    <form id="stockForm" class="dialog-body">
+      <div class="form-grid"><div class="form-field full"><label for="stockChoice">Материал</label><select id="stockChoice"></select></div><div class="form-field" id="stockNewNameWrap"><label for="stockNewName">Жаңа материал атауы</label><input id="stockNewName" placeholder="Мысалы, шашқа арналған маска"></div><div class="form-field" id="stockUnitWrap"><label for="stockUnit">Өлшем бірлігі</label><input id="stockUnit" placeholder="дана, мл, құты"></div><div class="form-field"><label for="stockAmount">Қосылатын саны</label><input id="stockAmount" type="number" min="1" step="1" value="1" required></div><div class="form-field"><label for="stockMinimum">Ең төменгі қор</label><input id="stockMinimum" type="number" min="0" step="1" value="1" required></div></div>
+      <div class="dialog-error" id="stockError" aria-live="polite"></div><div class="dialog-actions"><button class="outline-btn" type="button" data-close="stockDialog">Болдырмау</button><button class="primary-btn" type="submit">Қойманы жаңарту</button></div>
+    </form>
+  </dialog>
+
+  <script>
+    'use strict';
+    const $ = (id) => document.getElementById(id);
+    const STORAGE_KEY = 'rose-salon-manager-v3';
+    const NAV = [
+      ['home', 'Басты бет', '⌂'], ['bookings', 'Жазылулар', '◷'], ['clients', 'Клиенттер', '♡'],
+      ['services', 'Қызметтер', '✂'], ['masters', 'Мамандар', '✿'], ['portfolio', 'Портфолио', '✧'],
+      ['model3d', '3D интерьер', '◈'], ['stock', 'Қойма', '▦'], ['reports', 'Есеп және касса', '▤']
+    ];
+    const localDate = (date = new Date()) => `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,'0')}-${String(date.getDate()).padStart(2,'0')}`;
+    const today = localDate();
+    const money = (value) => new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 0 }).format(Number(value) || 0) + ' ₸';
+    const esc = (value) => String(value ?? '').replace(/[&<>"']/g, (char) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
+    const phoneDigits = (value) => String(value || '').replace(/\D/g, '');
+    const dateLabel = (value, options = { day: 'numeric', month: 'short' }) => {
+      if (!value) return '—';
+      const [year, month, day] = value.split('-').map(Number);
+      return new Date(year, month - 1, day).toLocaleDateString('kk-KZ', options);
+    };
+    const timeMinutes = (value) => { const [hours, minutes] = String(value || '').split(':').map(Number); return hours * 60 + minutes; };
+    const timeText = (mins) => `${String(Math.floor(mins / 60)).padStart(2,'0')}:${String(mins % 60).padStart(2,'0')}`;
+
+    function makeSeed() {
+      return {
+        version: 3,
+        settings: { name: 'Rose Salon', theme: 'light' },
+        clients: [
+          { id: 1, n: 'Серікова Айнұр', p: '+7 701 111 22 33', d: 5, visits: 4 },
+          { id: 2, n: 'Оспанова Гүлнар', p: '+7 702 444 55 66', d: 0, visits: 2 },
+          { id: 3, n: 'Бекова Жанар', p: '+7 703 777 88 11', d: 10, visits: 10 }
+        ],
+        masters: [
+          { id: 1, n: 'Нұрланова Диана', pos: 'Шаштараз', category: 'Шаш', pct: 45, rating: '4.9', emoji: '✂️' },
+          { id: 2, n: 'Әбдиева Мадина', pos: 'Маникюрші', category: 'Маникюр', pct: 40, rating: '5.0', emoji: '💅' },
+          { id: 3, n: 'Токтарова Әсел', pos: 'Косметолог', category: 'Косметология', pct: 50, rating: '4.9', emoji: '✨' }
+        ],
+        services: [
+          { id: 1, n: 'Әйелдер шашын қию', c: 'Шаш', pr: 6000, min: 60, m: [1], desc: 'Пішін мен ұзындықты жаңарту', icon: '✂️' },
+          { id: 2, n: 'Шаш бояу', c: 'Шаш', pr: 15000, min: 120, m: [1], desc: 'Түсті жаңарту және күтім', icon: '🎨' },
+          { id: 3, n: 'Классикалық маникюр', c: 'Маникюр', pr: 5000, min: 60, m: [2], desc: 'Тырнақ пен қол күтімі', icon: '💅' },
+          { id: 4, n: 'Гель-лак жабу', c: 'Маникюр', pr: 8000, min: 90, m: [2], desc: 'Түсті жабын және нәзік дизайн', icon: '🌷' },
+          { id: 5, n: 'Бетті тазарту', c: 'Косметология', pr: 12000, min: 90, m: [3], desc: 'Жұмсақ кәсіби бет күтімі', icon: '✨' },
+          { id: 6, n: 'Қас коррекциясы', c: 'Қас және кірпік', pr: 4500, min: 30, m: [3], desc: 'Пішін беру және реттеу', icon: '🪞' },
+          { id: 7, n: 'Кірпік ламинациясы', c: 'Қас және кірпік', pr: 9000, min: 75, m: [3], desc: 'Көлем мен айқындық', icon: '👁️' },
+          { id: 8, n: 'Кешкі шаш үлгісі', c: 'Шаш', pr: 10000, min: 90, m: [1], desc: 'Мерекелік әсем образ', icon: '🌸' }
+        ],
+        materials: [
+          { id: 1, n: 'Шаш бояуы (қоңыр)', q: 2000, min: 300, unit: 'мл', max: 2500 },
+          { id: 2, n: 'Гель-лак (қызыл)', q: 500, min: 80, unit: 'мл', max: 600 },
+          { id: 3, n: 'Бет маскасы', q: 60, min: 10, unit: 'дана', max: 80 },
+          { id: 4, n: 'Сусабын', q: 18, min: 4, unit: 'құты', max: 24 }
+        ],
+        use: { 1: [4, 1], 2: [1, 50], 4: [2, 10], 5: [3, 1] },
+        expenses: [],
+        paymentMethods: [],
+        portfolio: [
+          { id: 1, masterId: 1, title: 'Жұмсақ реңкті жаңарту', service: 'Шаш бояу', icon: '🎨', color: '#b87887', sample: true },
+          { id: 2, masterId: 1, title: 'Кешкі толқындар', service: 'Шаш үлгісі', icon: '🌸', color: '#775260', sample: true },
+          { id: 3, masterId: 2, title: 'Rose gold минимализмі', service: 'Маникюр', icon: '💅', color: '#c88991', sample: true },
+          { id: 4, masterId: 3, title: 'Жеңіл күтім образдары', service: 'Бет күтімі', icon: '✨', color: '#a98a72', sample: true }
+        ],
+        bookings: [
+          { id: 1, c: 1, s: 1, m: 1, d: today, t: '10:00', st: 'DONE', pay: 'CARD', sum: 5700 },
+          { id: 2, c: 2, s: 4, m: 2, d: today, t: '11:00', st: 'PLANNED' },
+          { id: 3, c: 3, s: 5, m: 3, d: today, t: '13:00', st: 'PLANNED' }
+        ]
+      };
+    }
+
+    function loadState() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+        if (saved?.version === 3 && Array.isArray(saved.clients) && Array.isArray(saved.bookings)) {
+          saved.paymentMethods ||= []; saved.portfolio ||= makeSeed().portfolio; saved.expenses ||= []; return saved;
+        }
+      } catch (_) { /* damaged or unavailable local data: start with demo records */ }
+      return makeSeed();
+    }
+    let state = loadState();
+    let selectedSlot = null;
+    let activeView = 'home';
+    let toastTimer = 0;
+
+    function persist() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); return true; }
+      catch (_) { toast('Браузер деректі сақтай алмады. Браузер жадын тексеріңіз.'); return false; }
+    }
+    function nextId(list) { return Math.max(0, ...list.map((item) => Number(item.id) || 0)) + 1; }
+    const serviceById = (id) => state.services.find((item) => Number(item.id) === Number(id));
+    const masterById = (id) => state.masters.find((item) => Number(item.id) === Number(id));
+    const clientById = (id) => state.clients.find((item) => Number(item.id) === Number(id));
+    const statusName = (status) => ({ DONE: 'Орындалды', CANCELLED: 'Бас тартылды', PLANNED: 'Жоспарда' }[status] || 'Жоспарда');
+    const paymentName = (method) => ({ CASH: 'Қолма-қол', CARD: 'Карта', QR: 'QR төлем' }[method] || 'Белгісіз');
+    const completedAmount = (booking) => Number(booking.sum ?? ((serviceById(booking.s)?.pr || 0) * (1 - (clientById(booking.c)?.d || 0) / 100)));
+
+    function toast(message) {
+      const element = $('toast'); element.textContent = message; element.classList.add('show');
+      clearTimeout(toastTimer); toastTimer = setTimeout(() => element.classList.remove('show'), 2900);
+    }
+    function paintNavigation() {
+      const markup = NAV.map(([id, label, icon]) => `<button class="nav-btn" type="button" data-view="${id}" aria-current="${activeView === id ? 'page' : 'false'}"><span class="nav-icon" aria-hidden="true">${icon}</span><span>${label}</span></button>`).join('');
+      $('sideNav').innerHTML = markup;
+      $('mobileNav').innerHTML = NAV.filter(([id]) => ['home','bookings','clients','stock','reports'].includes(id)).map(([id, label, icon]) => `<button class="nav-btn" type="button" data-view="${id}" aria-current="${activeView === id ? 'page' : 'false'}"><span class="nav-icon" aria-hidden="true">${icon}</span><span>${id === 'bookings' ? 'Жазылу' : id === 'reports' ? 'Есеп' : label}</span></button>`).join('');
+    }
+    function go(view) {
+      if (!NAV.some(([id]) => id === view)) return;
+      activeView = view;
+      document.querySelectorAll('.page-view').forEach((section) => section.classList.toggle('active', section.id === `view-${view}`));
+      $('pageTitle').textContent = ({ home: 'Басты бет', bookings: 'Жазылулар', clients: 'Клиенттер', services: 'Қызметтер', masters: 'Мамандар', portfolio: 'Портфолио', model3d: '3D интерьер', stock: 'Қойма', reports: 'Есеп және касса' })[view];
+      $('pageEyebrow').textContent = view === 'home' ? 'САЛОН ЖҰМЫСЫН БАСҚАРУ' : state.settings.name.toUpperCase();
+      if (view === 'model3d') window.dispatchEvent(new Event('rose:model-open'));
+      paintNavigation(); window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+    function openDialog(id) { const dialog = $(id); if (dialog && !dialog.open) dialog.showModal(); }
+    function closeDialog(id) { const dialog = $(id); if (dialog?.open) dialog.close(); }
+
+    function timeConflict(masterId, date, time, duration, ignoreId = null) {
+      const start = timeMinutes(time); const end = start + Number(duration || 0);
+      if (!Number.isFinite(start) || end > 19 * 60) return true;
+      return state.bookings.some((booking) => {
+        if (Number(booking.id) === Number(ignoreId) || Number(booking.m) !== Number(masterId) || booking.d !== date || booking.st !== 'PLANNED') return false;
+        const existingService = serviceById(booking.s);
+        const existingStart = timeMinutes(booking.t);
+        const existingEnd = existingStart + Number(existingService?.min || 60);
+        return start < existingEnd && existingStart < end;
+      });
+    }
+    function availableMasters(serviceId) {
+      const service = serviceById(serviceId);
+      return state.masters.filter((master) => service?.m?.includes(master.id));
+    }
+
+    function fillBookingForm() {
+      $('bookingClient').innerHTML = `<option value="NEW">＋ Жаңа клиент</option>` + state.clients.map((client) => `<option value="${client.id}">${esc(client.n)} · ${esc(client.p)}</option>`).join('');
+      $('bookingService').innerHTML = state.services.map((service) => `<option value="${service.id}">${esc(service.n)} · ${money(service.pr)}</option>`).join('');
+      $('bookingDate').min = today; $('bookingDate').value = today;
+      $('bookingClient').value = state.clients[0]?.id ?? 'NEW';
+      $('newClientFields').hidden = $('bookingClient').value !== 'NEW';
+      refreshBookingMasters(); refreshBookingSlots(); updateBookingPrice();
+      $('bookingError').textContent = '';
+    }
+    function refreshBookingMasters() {
+      const eligible = availableMasters($('bookingService').value);
+      $('bookingMaster').innerHTML = eligible.map((master) => `<option value="${master.id}">${esc(master.n)} · ${esc(master.pos)}</option>`).join('');
+      $('bookingMaster').disabled = eligible.length === 0;
+      selectedSlot = null;
+      refreshBookingSlots();
+    }
+    function refreshBookingSlots() {
+      const service = serviceById($('bookingService').value);
+      const masterId = Number($('bookingMaster').value);
+      const date = $('bookingDate').value;
+      selectedSlot = null;
+      if (!service || !masterId || !date) {
+        $('bookingSlots').innerHTML = '<div class="empty-state">Алдымен қызмет, маман және күнді таңдаңыз.</div>';
+        $('saveBooking').disabled = true; return;
+      }
+      const slots = [];
+      for (let minute = 9 * 60; minute <= 18 * 60; minute += 30) slots.push(timeText(minute));
+      const nowMinutes = new Date().getHours() * 60 + new Date().getMinutes();
+      $('bookingSlots').innerHTML = slots.map((time) => {
+        const busy = timeConflict(masterId, date, time, service.min) || (date === today && timeMinutes(time) <= nowMinutes);
+        return `<button class="time-slot" type="button" data-time="${time}" aria-pressed="false" ${busy ? 'disabled' : ''}>${time}</button>`;
+      }).join('');
+      $('saveBooking').disabled = true;
+      updateBookingPrice();
+    }
+    function selectedClientPreview() {
+      const value = $('bookingClient').value;
+      if (value === 'NEW') {
+        const phone = phoneDigits($('newClientPhone').value);
+        return state.clients.find((client) => phone && phoneDigits(client.p) === phone) || { d: 0, n: $('newClientName').value.trim() };
+      }
+      return clientById(value) || { d: 0, n: '' };
+    }
+    function updateBookingPrice() {
+      const service = serviceById($('bookingService').value);
+      const client = selectedClientPreview();
+      const discount = Number(client.d || 0);
+      $('bookingPriceLabel').textContent = service ? `${service.min} минут${discount ? ` · ${discount}% жеңілдік` : ''}` : 'Қызмет пен клиентті таңдаңыз';
+      $('bookingPrice').textContent = service ? money(Math.round(service.pr * (1 - discount / 100))) : '—';
+    }
+    function saveBooking(event) {
+      event.preventDefault();
+      const error = $('bookingError'); error.textContent = '';
+      const service = serviceById($('bookingService').value);
+      const master = masterById($('bookingMaster').value);
+      const date = $('bookingDate').value;
+      if (!service || !master || !date || !selectedSlot) { error.textContent = 'Қызмет, шебер, күн және бос уақытты таңдаңыз.'; return; }
+      if (date < today) { error.textContent = 'Өткен күнге жазылу жасауға болмайды.'; return; }
+      if (timeConflict(master.id, date, selectedSlot, service.min)) { error.textContent = 'Бұл уақыт бос емес. Басқа уақыт таңдаңыз.'; refreshBookingSlots(); return; }
+      let client;
+      if ($('bookingClient').value === 'NEW') {
+        const name = $('newClientName').value.trim(); const phone = $('newClientPhone').value.trim();
+        if (!name || phoneDigits(phone).length < 10) { error.textContent = 'Клиенттің аты мен дұрыс телефон нөмірін енгізіңіз.'; return; }
+        const duplicate = state.clients.find((item) => phoneDigits(item.p) === phoneDigits(phone));
+        if (duplicate) { error.textContent = 'Бұл нөмір тіркелген. Клиент тізімінен таңдаңыз.'; return; }
+        client = { id: nextId(state.clients), n: name, p: phone, d: 0, visits: 0 };
+        state.clients.push(client);
+      } else {
+        client = clientById($('bookingClient').value);
+      }
+      if (!client) { error.textContent = 'Клиент табылмады.'; return; }
+      const sum = Math.round(service.pr * (1 - (Number(client.d) || 0) / 100));
+      state.bookings.push({ id: nextId(state.bookings), c: client.id, s: service.id, m: master.id, d: date, t: selectedSlot, st: 'PLANNED', sum });
+      persist(); closeDialog('bookingDialog'); renderAll(); go('bookings'); toast(`Жазылу сақталды · ${money(sum)}`);
+    }
+
+    function renderStats() {
+      const todays = state.bookings.filter((booking) => booking.d === today);
+      const low = state.materials.filter((material) => Number(material.q) <= Number(material.min));
+      const revenue = todays.filter((booking) => booking.st === 'DONE').reduce((sum, booking) => sum + completedAmount(booking), 0);
+      const metrics = [
+        ['Бүгінгі жазылу', todays.filter((booking) => booking.st === 'PLANNED').length, '◷', `${todays.length} кездесу жоспарланған`],
+        ['Касса түсімі', money(revenue), '₸', 'Бүгін аяқталған қызметтер'],
+        ['Клиенттер', state.clients.length, '♡', 'Клиент картотекасында'],
+        ['Қор азайған', low.length, '▦', low.length ? 'Толықтыру қажет' : 'Қор жеткілікті']
+      ];
+      $('statsGrid').innerHTML = metrics.map(([label, value, icon, sub]) => `<article class="stat-card"><div class="stat-top"><span class="stat-label">${label}</span><span class="stat-icon" aria-hidden="true">${icon}</span></div><div class="stat-value">${value}</div><div class="stat-foot">${sub}</div></article>`).join('');
+    }
+    function renderHome() {
+      const todays = state.bookings.filter((booking) => booking.d === today).sort((a,b) => a.t.localeCompare(b.t));
+      const agenda = todays.length ? todays.map((booking) => {
+        const client = clientById(booking.c); const service = serviceById(booking.s);
+        return `<div class="agenda-item"><div class="agenda-time">${esc(booking.t)}</div><div><div class="agenda-name">${esc(client?.n || 'Клиент')}</div><div class="agenda-service">${esc(service?.n || 'Қызмет')} · ${esc(masterById(booking.m)?.n || 'Маман')}</div></div><div class="agenda-price">${money(booking.sum ?? service?.pr ?? 0)}</div></div>`;
+      }).join('') : '<div class="empty-state">Бүгінге жазылу жоқ. Жаңа кездесу жоспарлаңыз 🌷</div>';
+      $('todayAgenda').innerHTML = agenda;
+      const low = state.materials.filter((material) => Number(material.q) <= Number(material.min)).sort((a,b) => a.q - b.q).slice(0,4);
+      $('stockPreview').innerHTML = low.length ? low.map((material) => `<div class="stock-mini"><div><div class="stock-mini-name">${esc(material.n)}</div><div class="stock-mini-meta">${material.q} ${esc(material.unit)} қалды · шегі ${material.min}</div></div><span class="pill">Толықтыру</span></div>`).join('') : '<div class="empty-state">Қоймадағы қор жеткілікті ✨</div>';
+    }
+    function renderBookings() {
+      const query = $('bookingSearch').value.trim().toLocaleLowerCase('kk-KZ');
+      const status = $('bookingStatus').value; const date = $('bookingDateFilter').value;
+      const rows = state.bookings.slice().sort((a,b) => b.d.localeCompare(a.d) || a.t.localeCompare(b.t)).filter((booking) => {
+        const text = [clientById(booking.c)?.n, serviceById(booking.s)?.n, masterById(booking.m)?.n].join(' ').toLocaleLowerCase('kk-KZ');
+        return (!query || text.includes(query)) && (status === 'ALL' || booking.st === status) && (!date || booking.d === date);
+      });
+      $('bookingRows').innerHTML = rows.length ? rows.map((booking) => {
+        const client = clientById(booking.c); const service = serviceById(booking.s); const master = masterById(booking.m);
+        const amount = booking.sum ?? Math.round((service?.pr || 0) * (1 - (client?.d || 0) / 100));
+        const statusClass = booking.st === 'DONE' ? 'done' : booking.st === 'CANCELLED' ? 'cancelled' : '';
+        const action = booking.st === 'PLANNED' ? `<div class="row-actions"><button data-action="finish" data-id="${booking.id}">Төлем</button><button data-action="cancel" data-id="${booking.id}">Бас тарту</button></div>` : booking.st === 'DONE' ? `<span class="muted-text">${paymentName(booking.pay)}</span>` : '—';
+        return `<tr><td>${dateLabel(booking.d, {day:'numeric',month:'short',year:'numeric'})}</td><td><strong>${esc(booking.t)}</strong><div class="cell-sub">${service?.min || 0} мин</div></td><td><div class="cell-main">${esc(client?.n || 'Клиент')}</div><div class="cell-sub">${esc(client?.p || '')}</div></td><td>${esc(service?.n || 'Қызмет')}</td><td>${esc(master?.n || 'Маман')}</td><td><strong>${money(amount)}</strong></td><td><span class="pill ${statusClass}">${statusName(booking.st)}</span></td><td>${action}</td></tr>`;
+      }).join('') : '<tr><td colspan="8"><div class="empty-state">Сүзгіге сәйкес жазылу табылмады.</div></td></tr>';
+    }
+    function renderClients() {
+      const query = $('clientSearch').value.trim().toLocaleLowerCase('kk-KZ');
+      const clients = state.clients.filter((client) => `${client.n} ${client.p}`.toLocaleLowerCase('kk-KZ').includes(query)).sort((a,b) => b.visits - a.visits);
+      $('clientGrid').innerHTML = clients.length ? clients.map((client) => {
+        const history = state.bookings.filter((booking) => Number(booking.c) === Number(client.id) && booking.st === 'DONE').sort((a,b) => b.d.localeCompare(a.d));
+        const last = history[0]; const initial = esc(client.n.trim().charAt(0).toUpperCase() || '♡');
+        return `<article class="person-card"><div class="person-top"><div style="display:flex;align-items:center;gap:11px;min-width:0"><div class="person-avatar">${initial}</div><div style="min-width:0"><div class="person-name">${esc(client.n)}</div><div class="person-phone">${esc(client.p)}</div></div></div><span class="pill ${client.d ? 'done' : ''}">${client.d ? `${client.d}% жеңілдік` : 'Жаңа клиент'}</span></div><div class="person-stats"><span>♡ ${client.visits || 0} рет келді</span><span>${last ? `Соңғысы: ${esc(serviceById(last.s)?.n || 'қызмет')}` : 'Әзірге келмеген'}</span></div></article>`;
+      }).join('') : '<div class="panel empty-state">Клиент табылмады.</div>';
+    }
+    function renderServices() {
+      const query = $('serviceSearch').value.trim().toLocaleLowerCase('kk-KZ'); const category = $('serviceCategory').value;
+      const services = state.services.filter((service) => (!query || `${service.n} ${service.c}`.toLocaleLowerCase('kk-KZ').includes(query)) && (category === 'ALL' || service.c === category));
+      $('serviceGrid').innerHTML = services.length ? services.map((service) => `<article class="service-card"><div class="service-top"><span class="category-chip">${esc(service.c)}</span><div class="service-icon" aria-hidden="true">${esc(service.icon || '🌸')}</div></div><h3 class="service-name">${esc(service.n)}</h3><p class="service-description">${esc(service.desc || 'Rose Salon қызметі')}</p><div class="service-bottom"><span class="muted-text">◷ ${service.min} минут</span><span class="service-price">${money(service.pr)}</span></div></article>`).join('') : '<div class="panel empty-state">Қызмет табылмады.</div>';
+    }
+    function renderMasters() {
+      $('masterGrid').innerHTML = state.masters.map((master) => {
+        const done = state.bookings.filter((booking) => Number(booking.m) === Number(master.id) && booking.st === 'DONE');
+        const total = done.reduce((sum, booking) => sum + completedAmount(booking), 0);
+        return `<article class="master-card"><div class="master-art" aria-hidden="true">${esc(master.emoji || '✿')}</div><div class="master-info"><div class="master-name">${esc(master.n)}</div><div class="master-specialty">${esc(master.pos)} · ★ ${esc(master.rating || '5.0')}</div><div class="master-pay">${esc(master.experience || '')} · үлесі ${master.pct}%</div><button class="text-link" type="button" data-action="master-portfolio" data-id="${master.id}">Жұмыстарын көру →</button></div><div class="service-price">${money(total)}</div></article>`;
+      }).join('') || '<div class="panel empty-state">Маман тізімі бос.</div>';
+    }
+    function renderPortfolio() {
+      const filter = $('portfolioMasterFilter').value || 'ALL';
+      const items = (state.portfolio || []).filter((item) => filter === 'ALL' || Number(item.masterId) === Number(filter));
+      $('portfolioGrid').innerHTML = items.length ? items.map((item) => {
+        const master = masterById(item.masterId);
+        const art = item.image ? `<img src="${item.image}" alt="${esc(item.title)} жұмысының суреті" loading="lazy">` : `<span class="portfolio-emoji" aria-hidden="true">${esc(item.icon || '✧')}</span>`;
+        return `<article class="portfolio-card"><div class="portfolio-art" style="background:linear-gradient(145deg,#f2d8dd,${esc(item.color || '#b87887')} 55%,#49323e)">${art}<span class="portfolio-tag">${item.sample ? 'ҮЛГІ ДИЗАЙН' : 'САЛОН ЖҰМЫСЫ'}</span></div><div class="portfolio-info"><h3>${esc(item.title)}</h3><p>${esc(item.service || 'Сұлулық қызметі')}</p><div class="portfolio-meta"><span class="portfolio-master">${esc(master?.n || 'Маман')}</span>${item.sample ? '<span class="muted-text">Көрнекі үлгі</span>' : `<button class="text-link" type="button" data-action="portfolio-delete" data-id="${item.id}">Өшіру</button>`}</div></div></article>`;
+      }).join('') : '<div class="portfolio-empty">Бұл маманға әзірге жұмыс қосылмаған. «Жұмыс қосу» батырмасымен сурет жүктеңіз.</div>';
+    }
+    function renderStock() {
+      const query = $('stockSearch').value.trim().toLocaleLowerCase('kk-KZ'); const filter = $('stockFilter').value;
+      const materials = state.materials.filter((material) => {
+        const low = Number(material.q) <= Number(material.min);
+        return material.n.toLocaleLowerCase('kk-KZ').includes(query) && (filter === 'ALL' || (filter === 'LOW' ? low : !low));
+      }).sort((a,b) => (a.q <= a.min ? -1 : 0) - (b.q <= b.min ? -1 : 0) || a.n.localeCompare(b.n, 'kk-KZ'));
+      $('materialGrid').innerHTML = materials.length ? materials.map((material) => {
+        const low = Number(material.q) <= Number(material.min); const percent = Math.max(2, Math.min(100, Math.round((material.q / Math.max(1, material.max || material.q || 1)) * 100)));
+        return `<article class="material-card ${low ? 'low' : ''}"><div class="material-top"><div><div class="material-name">${esc(material.n)}</div><div class="muted-text">Ең төменгі қор: ${material.min} ${esc(material.unit)}</div></div><span class="pill ${low ? '' : 'done'}">${low ? 'Қор аз' : 'Қалыпты'}</span></div><div class="material-quantity">${material.q} <span class="muted-text">${esc(material.unit)}</span></div><div class="meter" aria-label="Қор деңгейі"><span style="width:${percent}%"></span></div><div class="material-controls"><div class="stepper"><button type="button" data-action="stock-adjust" data-id="${material.id}" data-delta="-1" aria-label="Біреуін азайту">−</button><strong>${material.q}</strong><button type="button" data-action="stock-adjust" data-id="${material.id}" data-delta="1" aria-label="Біреуін көбейту">＋</button></div><button class="soft-btn" type="button" data-action="stock-in" data-id="${material.id}">Толықтыру</button></div></article>`;
+      }).join('') : '<div class="panel empty-state">Материал табылмады.</div>';
+    }
+    function lastDays(count) {
+      return Array.from({length: count}, (_, index) => { const date = new Date(); date.setDate(date.getDate() - (count - 1 - index)); return localDate(date); });
+    }
+    function shiftReportDate(value, offset) {
+      const [year, month, day] = value.split('-').map(Number);
+      return localDate(new Date(year, month - 1, day + offset));
+    }
+    function setReportRange(range) {
+      const end = today;
+      let start = end;
+      if (range === '7') start = shiftReportDate(end, -6);
+      else if (range === '30') start = shiftReportDate(end, -29);
+      else if (range === 'month') start = `${end.slice(0, 7)}-01`;
+      let finish = end;
+      if (range === 'all') {
+        const dates = state.bookings.map((booking) => booking.d).filter(Boolean).sort();
+        start = dates[0] || end; finish = dates[dates.length - 1] > end ? dates[dates.length - 1] : end;
+      }
+      $('reportFrom').value = start; $('reportTo').value = finish;
+      document.querySelectorAll('[data-action="report-range"]').forEach((button) => button.setAttribute('aria-pressed', String(button.dataset.range === range)));
+      renderReports();
+    }
+    function changeReportDates() {
+      document.querySelectorAll('[data-action="report-range"]').forEach((button) => button.setAttribute('aria-pressed', 'false'));
+      renderReports();
+    }
+    function getReportBookings(from, to) {
+      return state.bookings.filter((booking) => booking.d && booking.d >= from && booking.d <= to)
+        .sort((a, b) => b.d.localeCompare(a.d) || a.t.localeCompare(b.t));
+    }
+    function reportEmptyRows(id, columns, message) {
+      $(id).innerHTML = `<tr><td colspan="${columns}" class="muted-text">${message}</td></tr>`;
+    }
+    function renderReports() {
+      const from = $('reportFrom').value; const to = $('reportTo').value;
+      const error = !from || !to ? 'Есеп кезеңінің басталу және аяқталу күнін таңдаңыз.' : from > to ? 'Басталу күні аяқталу күнінен кейін болмауы керек.' : '';
+      $('reportRangeError').textContent = error;
+      if (error) {
+        $('reportPeriodLabel').textContent = 'Кезеңді таңдаңыз'; $('reportPeriodCaption').textContent = '—'; $('reportTotal').textContent = money(0);
+        $('reportStats').innerHTML = ''; $('reportStatusSummary').innerHTML = ''; $('revenueChart').innerHTML = ''; $('expenseReportTotal').textContent = 'Есеп кезеңі дұрыс таңдалмаған.';
+        reportEmptyRows('paymentRows', 4, 'Кезең дұрыс таңдалмаған.'); reportEmptyRows('serviceReportRows', 4, 'Кезең дұрыс таңдалмаған.');
+        reportEmptyRows('materialReportRows', 3, 'Кезең дұрыс таңдалмаған.'); reportEmptyRows('expenseReportRows', 4, 'Кезең дұрыс таңдалмаған.'); reportEmptyRows('clientReportRows', 3, 'Кезең дұрыс таңдалмаған.');
+        reportEmptyRows('masterRevenueRows', 5, 'Кезең дұрыс таңдалмаған.'); reportEmptyRows('reportBookingRows', 7, 'Кезең дұрыс таңдалмаған.'); return;
+      }
+      const caption = `${dateLabel(from, {day:'numeric',month:'short',year:'numeric'})} – ${dateLabel(to, {day:'numeric',month:'short',year:'numeric'})}`;
+      $('reportPeriodLabel').textContent = caption; $('reportPeriodCaption').textContent = caption;
+      const bookings = getReportBookings(from, to);
+      const done = bookings.filter((booking) => booking.st === 'DONE');
+      const planned = bookings.filter((booking) => booking.st === 'PLANNED');
+      const cancelled = bookings.filter((booking) => booking.st === 'CANCELLED');
+      const total = done.reduce((sum, booking) => sum + completedAmount(booking), 0);
+      const average = done.length ? Math.round(total / done.length) : 0;
+      const cancelRate = bookings.length ? Math.round(cancelled.length / bookings.length * 100) : 0;
+      const periodExpenses = (state.expenses || []).filter((expense) => expense.date >= from && expense.date <= to);
+      const expenseTotal = periodExpenses.reduce((sum, expense) => sum + (Number(expense.amount) || 0), 0);
+      const masterPayout = state.masters.reduce((sum, master) => {
+        const masterRevenue = done.filter((booking) => Number(booking.m) === Number(master.id)).reduce((part, booking) => part + completedAmount(booking), 0);
+        return sum + Math.round(masterRevenue * (Number(master.pct) || 0) / 100);
+      }, 0);
+      const estimatedProfit = total - expenseTotal - masterPayout;
+      $('reportTotal').textContent = money(total);
+      const metrics = [
+        ['Касса түсімі', money(total), '₸', 'Орындалған қызметтер бойынша'],
+        ['Пайда болжамы', money(estimatedProfit), '◈', 'Касса − шығын − мастер үлесі'],
+        ['Тіркелген шығын', money(expenseTotal), '↘', 'Шығын енгізу бөліміндегі сома'],
+        ['Орындалған қызмет', done.length, '✂', 'Төлемі белгіленген жазылу'],
+        ['Орташа чек', money(average), '◷', 'Түсім ÷ орындалған қызмет'],
+        ['Барлық жазылу', bookings.length, '▤', 'Таңдалған кезеңде']
+      ];
+      $('reportStats').innerHTML = metrics.map(([label, value, icon, note]) => `<article class="stat-card"><div class="stat-top"><span class="stat-label">${label}</span><span class="stat-icon" aria-hidden="true">${icon}</span></div><div class="stat-value">${value}</div><div class="stat-foot">${note}</div></article>`).join('');
+      $('reportStatusSummary').innerHTML = [['Орындалды', done.length], ['Жоспарда', planned.length], [`Бас тартылды · ${cancelRate}%`, cancelled.length]].map(([label, value]) => `<div class="report-status-card"><span>${label}</span><strong>${value}</strong></div>`).join('');
+
+      const startDate = new Date(`${from}T12:00:00`); const endDate = new Date(`${to}T12:00:00`);
+      const spanDays = Math.max(1, Math.floor((endDate - startDate) / 86400000) + 1); const bucketSize = Math.ceil(spanDays / 14); const buckets = [];
+      for (let offset = 0; offset < spanDays; offset += bucketSize) {
+        const bucketFrom = shiftReportDate(from, offset); const bucketTo = shiftReportDate(from, Math.min(spanDays - 1, offset + bucketSize - 1));
+        const amount = done.filter((booking) => booking.d >= bucketFrom && booking.d <= bucketTo).reduce((sum, booking) => sum + completedAmount(booking), 0);
+        const label = bucketFrom === bucketTo ? dateLabel(bucketFrom, {day:'2-digit',month:'2-digit'}) : `${dateLabel(bucketFrom,{day:'2-digit',month:'2-digit'})}–${dateLabel(bucketTo,{day:'2-digit',month:'2-digit'})}`;
+        buckets.push({label, amount});
+      }
+      const maxAmount = Math.max(1, ...buckets.map((bucket) => bucket.amount));
+      $('revenueChart').innerHTML = buckets.map((bucket) => `<div class="chart-row"><span>${bucket.label}</span><div class="chart-track"><span style="width:${bucket.amount ? Math.max(3, bucket.amount / maxAmount * 100) : 0}%"></span></div><span class="chart-total">${bucket.amount ? money(bucket.amount) : '—'}</span></div>`).join('');
+
+      const payments = new Map();
+      done.forEach((booking) => { const key = booking.pay || 'CASH'; const row = payments.get(key) || {count:0,total:0}; row.count++; row.total += completedAmount(booking); payments.set(key,row); });
+      $('paymentRows').innerHTML = payments.size ? [...payments.entries()].sort((a,b) => b[1].total - a[1].total).map(([method, row]) => `<tr><td>${paymentName(method)}</td><td>${row.count}</td><td>${money(row.total)}</td><td>${total ? Math.round(row.total / total * 100) : 0}%</td></tr>`).join('') : '';
+      if (!payments.size) reportEmptyRows('paymentRows', 4, 'Бұл кезеңде аяқталған төлем жоқ.');
+
+      const services = new Map();
+      done.forEach((booking) => { const key = Number(booking.s); const row = services.get(key) || {count:0,total:0}; row.count++; row.total += completedAmount(booking); services.set(key,row); });
+      const serviceRows = [...services.entries()].sort((a,b) => b[1].total - a[1].total);
+      $('serviceReportRows').innerHTML = serviceRows.length ? serviceRows.map(([id,row]) => { const service = serviceById(id); return `<tr><td><strong>${esc(service?.n || 'Қызмет')}</strong><span class="report-cell-note">${esc(service?.c || '')}</span></td><td>${row.count}</td><td>${money(row.total)}</td><td>${total ? Math.round(row.total / total * 100) : 0}%</td></tr>`; }).join('') : '';
+      if (!serviceRows.length) reportEmptyRows('serviceReportRows', 4, 'Бұл кезеңде орындалған қызмет жоқ.');
+
+      const materials = new Map();
+      done.forEach((booking) => { const use = state.use?.[booking.s]; if (!Array.isArray(use)) return; const key = Number(use[0]); materials.set(key, (materials.get(key) || 0) + Number(use[1] || 0)); });
+      const materialRows = [...materials.entries()].sort((a,b) => b[1] - a[1]);
+      $('materialReportRows').innerHTML = materialRows.length ? materialRows.map(([id,quantity]) => { const material = state.materials.find((item) => Number(item.id) === id); return `<tr><td>${esc(material?.n || 'Материал')}</td><td>${quantity} ${esc(material?.unit || '')}</td><td>${material ? `${material.q} ${esc(material.unit)}` : '—'}</td></tr>`; }).join('') : '';
+      if (!materialRows.length) reportEmptyRows('materialReportRows', 3, 'Осы кезеңдегі қызметтерге материал нормасы тіркелмеген.');
+
+      $('expenseReportRows').innerHTML = periodExpenses.length ? periodExpenses.slice().sort((a,b) => b.date.localeCompare(a.date)).map((expense) => `<tr><td>${dateLabel(expense.date,{day:'numeric',month:'short'})}</td><td><strong>${esc(expense.category)}</strong><span class="report-cell-note">${esc(expense.name)}</span></td><td>${money(expense.amount)}</td><td><button class="text-link" type="button" data-action="expense-delete" data-id="${expense.id}">Өшіру</button></td></tr>`).join('') : '';
+      if (!periodExpenses.length) reportEmptyRows('expenseReportRows', 4, 'Бұл кезеңде шығын тіркелмеген.');
+      $('expenseReportTotal').textContent = `Тіркелгені: ${money(expenseTotal)} · Мастер үлесі болжамы: ${money(masterPayout)}`;
+
+      const clients = new Map();
+      done.forEach((booking) => { const key = Number(booking.c); const row = clients.get(key) || {count:0,total:0}; row.count++; row.total += completedAmount(booking); clients.set(key,row); });
+      const clientRows = [...clients.entries()].sort((a,b) => b[1].total - a[1].total).slice(0,10);
+      $('clientReportRows').innerHTML = clientRows.length ? clientRows.map(([id,row]) => `<tr><td>${esc(clientById(id)?.n || 'Клиент')}</td><td>${row.count}</td><td>${money(row.total)}</td></tr>`).join('') : '';
+      if (!clientRows.length) reportEmptyRows('clientReportRows', 3, 'Бұл кезеңде келген клиент жоқ.');
+
+      $('masterRevenueRows').innerHTML = state.masters.map((master) => {
+        const jobs = done.filter((booking) => Number(booking.m) === Number(master.id)); const revenue = jobs.reduce((sum, booking) => sum + completedAmount(booking), 0); const percent = Number(master.pct) || 0;
+        return `<tr><td><strong>${esc(master.n)}</strong><span class="report-cell-note">${esc(master.pos)}</span></td><td>${jobs.length}</td><td>${money(revenue)}</td><td>${percent}%</td><td>${money(Math.round(revenue * percent / 100))}</td></tr>`;
+      }).join('') || '<tr><td colspan="5" class="muted-text">Маман тіркелмеген.</td></tr>';
+
+      $('reportBookingRows').innerHTML = bookings.length ? bookings.map((booking) => {
+        const client = clientById(booking.c); const service = serviceById(booking.s); const master = masterById(booking.m); const amount = completedAmount(booking);
+        const statusClass = booking.st === 'DONE' ? 'done' : booking.st === 'CANCELLED' ? 'cancelled' : '';
+        return `<tr><td><strong>${dateLabel(booking.d,{day:'numeric',month:'short',year:'numeric'})}</strong><span class="report-cell-note">${esc(booking.t)}</span></td><td>${esc(client?.n || 'Клиент')}<span class="report-cell-note">${esc(client?.p || '')}</span></td><td>${esc(service?.n || 'Қызмет')}</td><td>${esc(master?.n || 'Маман')}</td><td>${money(amount)}</td><td>${booking.pay ? paymentName(booking.pay) : '—'}</td><td><span class="pill ${statusClass}">${statusName(booking.st)}</span></td></tr>`;
+      }).join('') : '<tr><td colspan="7" class="muted-text">Таңдалған кезеңде жазылу жоқ.</td></tr>';
+    }
+    function renderAll() {
+      $('headerDate').textContent = new Date().toLocaleDateString('kk-KZ', {weekday:'long',day:'numeric',month:'long'});
+      $('homeTitle').textContent = `Күніңіз әдемі өтсін 🌷`;
+      document.querySelector('.brand-name').textContent = state.settings.name || 'Rose Salon';
+      renderStats(); renderHome(); renderBookings(); renderClients(); renderServices(); renderMasters(); renderPortfolio(); renderStock(); renderReports();
+      $('pageEyebrow').textContent = activeView === 'home' ? 'САЛОН ЖҰМЫСЫН БАСҚАРУ' : (state.settings.name || 'Rose Salon').toLocaleUpperCase('kk-KZ');
+      paintNavigation();
+    }
+
+    function openBooking() {
+      fillBookingForm(); openDialog('bookingDialog');
+    }
+    function addClientFromForm(event) {
+      event.preventDefault(); const name = $('clientNameInput').value.trim(); const phone = $('clientPhoneInput').value.trim(); const digits = phoneDigits(phone);
+      if (!name || digits.length < 10) { $('clientError').textContent = 'Аты-жөні мен дұрыс телефон нөмірін енгізіңіз.'; return; }
+      if (state.clients.some((client) => phoneDigits(client.p) === digits)) { $('clientError').textContent = 'Бұл телефон нөмірі клиенттер тізімінде бар.'; return; }
+      state.clients.push({ id: nextId(state.clients), n: name, p: phone, d: 0, visits: 0 });
+      persist(); closeDialog('clientDialog'); $('clientForm').reset(); renderAll(); toast('Жаңа клиент сақталды.');
+    }
+    function startPayment(id) {
+      const booking = state.bookings.find((item) => Number(item.id) === Number(id));
+      if (!booking || booking.st !== 'PLANNED') return;
+      const service = serviceById(booking.s); const client = clientById(booking.c);
+      $('paymentBookingId').value = booking.id;
+      $('paymentSummary').textContent = `${client?.n || 'Клиент'} · ${service?.n || 'Қызмет'} · ${money(booking.sum ?? service?.pr ?? 0)}`;
+      $('paymentError').textContent = ''; renderPaymentMethods(); openDialog('paymentDialog');
+    }
+    function renderPaymentMethods() {
+      const methods = state.paymentMethods || [];
+      $('payCardPicker').innerHTML = methods.length ? methods.map((card, index) => `<label class="saved-card-choice"><input type="radio" name="selectedCard" value="${card.id}" ${index === 0 ? 'checked' : ''}><span>💳 ${esc(card.brand)} · ${esc(card.label)}</span></label>`).join('') : '<span class="muted-text">Демо карта әлі тіркелмеген.</span>';
+    }
+    function addDemoCard(event) {
+      event.preventDefault();
+      const brand = $('cardBrand').value;
+      const label = $('cardLabel').value.trim();
+      if (!label) { $('cardError').textContent = 'Көрінетін атауды енгізіңіз.'; return; }
+      if (!state.paymentMethods) state.paymentMethods = [];
+      if (state.paymentMethods.length >= 5) { $('cardError').textContent = 'Бес демо картаға дейін тіркеуге болады.'; return; }
+      const card = { id: nextId(state.paymentMethods), brand, label };
+      state.paymentMethods.push(card);
+      if (!persist()) { state.paymentMethods.pop(); return; }
+      closeDialog('cardDialog'); $('cardForm').reset(); $('cardError').textContent = '';
+      renderPaymentMethods(); $('paymentForm').querySelector('input[name="payMethod"][value="CARD"]').checked = true;
+      toast('Демо карта атауы сақталды. Төлем жүргізілген жоқ.');
+    }
+    function openPortfolioDialog() {
+      const filter = $('portfolioMasterFilter').value;
+      $('portfolioForm').reset();
+      $('portfolioMaster').innerHTML = state.masters.map((master) => `<option value="${master.id}">${esc(master.n)} · ${esc(master.pos)}</option>`).join('');
+      if (filter !== 'ALL' && state.masters.some((master) => String(master.id) === filter)) $('portfolioMaster').value = filter;
+      $('portfolioError').textContent = ''; openDialog('portfolioDialog');
+    }
+    function compressPortfolioImage(file) {
+      return new Promise((resolve, reject) => {
+        const url = URL.createObjectURL(file); const image = new Image();
+        image.onload = () => {
+          URL.revokeObjectURL(url);
+          let scale = Math.min(1, 960 / Math.max(image.naturalWidth, image.naturalHeight));
+          const canvas = document.createElement('canvas'); const context = canvas.getContext('2d');
+          if (!context) { reject(new Error('Суретті өңдеу мүмкін болмады.')); return; }
+          const render = (quality) => {
+            canvas.width = Math.max(1, Math.round(image.naturalWidth * scale)); canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
+            context.fillStyle = '#fff'; context.fillRect(0, 0, canvas.width, canvas.height); context.drawImage(image, 0, 0, canvas.width, canvas.height);
+            return canvas.toDataURL('image/jpeg', quality);
+          };
+          let data = render(.68); let quality = .68; let attempts = 0;
+          while (data.length > 220000 && attempts < 5) { scale *= .82; quality = Math.max(.42, quality - .06); data = render(quality); attempts++; }
+          if (data.length > 220000) { reject(new Error('Сурет браузерде сақтау үшін тым үлкен. Кішірек не қарапайымырақ файл таңдаңыз.')); return; }
+          resolve(data);
+        };
+        image.onerror = () => { URL.revokeObjectURL(url); reject(new Error('Бұл суретті ашу мүмкін болмады. Басқа файлды таңдаңыз.')); };
+        image.src = url;
+      });
+    }
+    async function savePortfolioWork(event) {
+      event.preventDefault(); const file = $('portfolioImage').files?.[0]; const error = $('portfolioError'); error.textContent = '';
+      if (!file || !file.type.startsWith('image/')) { error.textContent = 'Сурет файлын таңдаңыз.'; return; }
+      if (file.size > 12 * 1024 * 1024) { error.textContent = 'Сурет көлемі 12 MB-тан аспауы керек.'; return; }
+      const button = $('portfolioForm').querySelector('button[type="submit"]'); button.disabled = true; button.textContent = 'Сурет өңделіп жатыр…';
+      try {
+        const image = await compressPortfolioImage(file);
+        const palette = ['#b87887','#927084','#bd9689','#7d606a','#c68d9d'];
+        if (!state.portfolio) state.portfolio = [];
+        if (state.portfolio.filter((item) => !item.sample).length >= 8) { error.textContent = 'Портфолиода өзіңіз жүктеген 8 жұмысқа дейін сақтауға болады.'; return; }
+        state.portfolio.push({ id: nextId(state.portfolio), masterId: Number($('portfolioMaster').value), title: $('portfolioCaption').value.trim(), service: $('portfolioService').value.trim(), image, color: palette[state.portfolio.length % palette.length], sample: false });
+        if (!persist()) { state.portfolio.pop(); return; }
+        closeDialog('portfolioDialog'); $('portfolioForm').reset(); renderPortfolio(); toast('Жұмыс портфолиоға қосылды. Сурет осы браузерде сақталды.');
+      } catch (failure) { error.textContent = failure.message || 'Суретті сақтау мүмкін болмады.'; }
+      finally { button.disabled = false; button.textContent = 'Жұмысты сақтау'; }
+    }
+    function deletePortfolioWork(id) {
+      const index = (state.portfolio || []).findIndex((item) => Number(item.id) === Number(id) && !item.sample);
+      if (index < 0) return;
+      const [removed] = state.portfolio.splice(index, 1);
+      if (!persist()) state.portfolio.splice(index, 0, removed);
+      renderPortfolio();
+    }
+    function finishBooking(event) {
+      event.preventDefault(); const id = Number($('paymentBookingId').value); const booking = state.bookings.find((item) => Number(item.id) === id);
+      if (!booking || booking.st !== 'PLANNED') { $('paymentError').textContent = 'Бұл жазылу бұрын аяқталған немесе өзгертілген.'; return; }
+      const use = state.use?.[booking.s]; const material = use ? state.materials.find((item) => Number(item.id) === Number(use[0])) : null;
+      if (use && (!material || Number(material.q) < Number(use[1]))) { $('paymentError').textContent = 'Қоймада бұл қызметке қажет материал жеткіліксіз. Алдымен қорды толықтырыңыз.'; return; }
+      const client = clientById(booking.c); const service = serviceById(booking.s);
+      if (!client || !service) { $('paymentError').textContent = 'Клиент немесе қызмет дерегі табылмады.'; return; }
+      const method = $('paymentForm').querySelector('input[name="payMethod"]:checked')?.value || 'CASH';
+      const selectedCard = method === 'CARD' ? Number($('paymentForm').querySelector('input[name="selectedCard"]:checked')?.value) : null;
+      if (method === 'CARD' && !state.paymentMethods?.some((card) => Number(card.id) === selectedCard)) { $('paymentError').textContent = 'Алдымен демо карта тіркеңіз немесе басқа әдісті таңдаңыз.'; return; }
+      booking.st = 'DONE'; booking.pay = method; booking.sum = Number(booking.sum ?? Math.round(service.pr * (1 - (client.d || 0) / 100)));
+      if (selectedCard) booking.paymentMethodId = selectedCard; else delete booking.paymentMethodId;
+      client.visits = Number(client.visits || 0) + 1;
+      if (client.visits >= 10) client.d = 10; else if (client.visits >= 5) client.d = 5;
+      if (use && material) material.q = Math.max(0, Number(material.q) - Number(use[1]));
+      persist(); closeDialog('paymentDialog'); renderAll(); toast('Қызмет аяқталды. Касса мен қойма жаңартылды.');
+    }
+    function cancelBooking(id) {
+      const booking = state.bookings.find((item) => Number(item.id) === Number(id));
+      if (!booking || booking.st !== 'PLANNED') return;
+      if (!window.confirm('Осы жазылудан бас тартасыз ба?')) return;
+      booking.st = 'CANCELLED'; persist(); renderAll(); toast('Жазылу тоқтатылды.');
+    }
+    function openStockDialog(id = null) {
+      $('stockChoice').innerHTML = `<option value="NEW">＋ Жаңа материал</option>` + state.materials.map((item) => `<option value="${item.id}">${esc(item.n)} · қазір ${item.q} ${esc(item.unit)}</option>`).join('');
+      $('stockChoice').value = id ? String(id) : 'NEW'; $('stockAmount').value = '1'; $('stockMinimum').value = '1'; $('stockNewName').value = ''; $('stockUnit').value = '';
+      syncStockFields(); $('stockError').textContent = ''; openDialog('stockDialog');
+    }
+    function syncStockFields() {
+      const isNew = $('stockChoice').value === 'NEW'; $('stockNewNameWrap').hidden = !isNew; $('stockUnitWrap').hidden = !isNew;
+      if (!isNew) { const material = state.materials.find((item) => String(item.id) === $('stockChoice').value); if (material) $('stockMinimum').value = material.min; }
+    }
+    function saveStockIn(event) {
+      event.preventDefault(); const amount = Number($('stockAmount').value); const minimum = Number($('stockMinimum').value);
+      if (!Number.isInteger(amount) || amount < 1 || !Number.isInteger(minimum) || minimum < 0) { $('stockError').textContent = 'Сан мәндерін дұрыс енгізіңіз.'; return; }
+      if ($('stockChoice').value === 'NEW') {
+        const name = $('stockNewName').value.trim(); const unit = $('stockUnit').value.trim();
+        if (!name || !unit) { $('stockError').textContent = 'Материал атауы мен өлшем бірлігін жазыңыз.'; return; }
+        state.materials.push({ id: nextId(state.materials), n: name, q: amount, min: minimum, unit, max: Math.max(amount, minimum * 2, 1) });
+      } else {
+        const material = state.materials.find((item) => String(item.id) === $('stockChoice').value);
+        if (!material) { $('stockError').textContent = 'Материал табылмады.'; return; }
+        material.q = Number(material.q) + amount; material.min = minimum; material.max = Math.max(Number(material.max) || 1, material.q);
+      }
+      persist(); closeDialog('stockDialog'); renderAll(); toast('Қоймадағы материал жаңартылды.');
+    }
+    function adjustStock(id, delta) {
+      const item = state.materials.find((material) => Number(material.id) === Number(id)); if (!item) return;
+      if (Number(item.q) + Number(delta) < 0) { toast('Қалдық нөлден төмен түсе алмайды.'); return; }
+      item.q = Number(item.q) + Number(delta); persist(); renderAll();
+    }
+    function exportCsv() {
+      const header = ['Күні','Уақыты','Клиент','Телефон','Қызмет','Шебер','Сома','Төлем әдісі','Мәртебе'];
+      const rows = state.bookings.map((booking) => [booking.d,booking.t,clientById(booking.c)?.n || '',clientById(booking.c)?.p || '',serviceById(booking.s)?.n || '',masterById(booking.m)?.n || '',booking.sum ?? serviceById(booking.s)?.pr ?? 0,paymentName(booking.pay),statusName(booking.st)]);
+      const csv = '\ufeff' + [header, ...rows].map((row) => row.map((cell) => `"${String(cell).replace(/"/g,'""')}"`).join(';')).join('\r\n');
+      download(`rose-salon-esep-${today}.csv`, csv, 'text/csv;charset=utf-8'); toast('CSV есебі жүктелді.');
+    }
+    function exportReportCsv() {
+      const from = $('reportFrom').value; const to = $('reportTo').value;
+      if (!from || !to || from > to) { toast('Алдымен есеп кезеңін дұрыс таңдаңыз.'); return; }
+      const bookings = getReportBookings(from, to); const completed = bookings.filter((booking) => booking.st === 'DONE');
+      const revenue = completed.reduce((sum, booking) => sum + completedAmount(booking), 0);
+      const periodExpenses = (state.expenses||[]).filter((expense)=>expense.date>=from&&expense.date<=to);
+      const expenseTotal = periodExpenses.reduce((sum,expense)=>sum+(Number(expense.amount)||0),0);
+      const masterPayout = state.masters.reduce((sum,master)=>{const masterRevenue=completed.filter((booking)=>Number(booking.m)===Number(master.id)).reduce((part,booking)=>part+completedAmount(booking),0);return sum+Math.round(masterRevenue*(Number(master.pct)||0)/100);},0);
+      const rows = [
+        ['Rose Salon · кезеңдік есеп', `${from} – ${to}`],
+        ['Касса түсімі', revenue], ['Орындалған қызмет', completed.length],
+        ['Орташа чек', completed.length ? Math.round(revenue / completed.length) : 0],
+        ['Барлық жазылу', bookings.length], ['Жоспарда', bookings.filter((booking) => booking.st === 'PLANNED').length],
+        ['Бас тартылды', bookings.filter((booking) => booking.st === 'CANCELLED').length],
+        ['Тіркелген салон шығыны',expenseTotal],['Мастер үлесінің есептік сомасы',masterPayout],['Пайда болжамы',revenue-expenseTotal-masterPayout],[],['ТӨЛЕМ ӘДІСТЕРІ'],
+        ['Әдіс','Қызмет саны','Түсім']
+      ];
+      const paymentTotals = new Map();
+      completed.forEach((booking) => { const method = booking.pay || 'CASH'; const row = paymentTotals.get(method) || {count:0,total:0}; row.count++; row.total += completedAmount(booking); paymentTotals.set(method,row); });
+      [...paymentTotals.entries()].forEach(([method,row]) => rows.push([paymentName(method),row.count,row.total]));
+      rows.push([], ['ҚЫЗМЕТТЕР'], ['Қызмет','Саны','Түсім']);
+      const serviceTotals = new Map();
+      completed.forEach((booking) => { const id = Number(booking.s); const row = serviceTotals.get(id) || {count:0,total:0}; row.count++; row.total += completedAmount(booking); serviceTotals.set(id,row); });
+      [...serviceTotals.entries()].sort((a,b) => b[1].total-a[1].total).forEach(([id,row]) => rows.push([serviceById(id)?.n || 'Қызмет',row.count,row.total]));
+      rows.push([], ['МАМАНДАР'], ['Маман','Қызмет саны','Түсім','Келісім үлесі','Есептік төлем']);
+      state.masters.forEach((master) => { const jobs = completed.filter((booking) => Number(booking.m) === Number(master.id)); const total = jobs.reduce((sum, booking) => sum + completedAmount(booking),0); rows.push([master.n,jobs.length,total,`${Number(master.pct)||0}%`,Math.round(total * (Number(master.pct)||0) / 100)]); });
+      rows.push([], ['МАТЕРИАЛ НОРМАСЫ БОЙЫНША ШЫҒЫН'], ['Материал','Шығын','Өлшем бірлігі','Қоймадағы қалдық']);
+      const materialTotals = new Map();
+      completed.forEach((booking) => { const use = state.use?.[booking.s]; if (Array.isArray(use)) materialTotals.set(Number(use[0]),(materialTotals.get(Number(use[0]))||0)+Number(use[1]||0)); });
+      [...materialTotals.entries()].forEach(([id,quantity]) => { const material = state.materials.find((item) => Number(item.id) === id); rows.push([material?.n || 'Материал',quantity,material?.unit || '',material?.q ?? '']); });
+      rows.push([], ['КЛИЕНТТЕР'], ['Клиент','Келу саны','Түсім']);
+      const clientTotals = new Map();
+      completed.forEach((booking) => { const id = Number(booking.c); const row = clientTotals.get(id)||{count:0,total:0}; row.count++; row.total+=completedAmount(booking); clientTotals.set(id,row); });
+      [...clientTotals.entries()].sort((a,b)=>b[1].total-a[1].total).forEach(([id,row])=>rows.push([clientById(id)?.n||'Клиент',row.count,row.total]));
+      rows.push([], ['САЛОН ШЫҒЫНДАРЫ'], ['Күні','Санат','Атауы','Сома']);
+      periodExpenses.slice().sort((a,b)=>b.date.localeCompare(a.date)).forEach((expense)=>rows.push([expense.date,expense.category,expense.name,expense.amount]));
+      rows.push([], ['ЖАЗЫЛУЛАР ТІЗІМІ'], ['Күні','Уақыты','Клиент','Қызмет','Маман','Сома','Мәртебе','Төлем әдісі']);
+      bookings.forEach((booking) => rows.push([
+        booking.d, booking.t, clientById(booking.c)?.n || '', serviceById(booking.s)?.n || '', masterById(booking.m)?.n || '',
+        completedAmount(booking), statusName(booking.st), booking.pay ? paymentName(booking.pay) : '—'
+      ]));
+      const csv = '\ufeff' + rows.map((row) => row.map((cell) => `"${String(cell ?? '').replace(/"/g,'""')}"`).join(';')).join('\r\n');
+      download(`rose-salon-esep-${from}-${to}.csv`, csv, 'text/csv;charset=utf-8'); toast('Таңдалған кезеңнің толық есебі CSV болып жүктелді.');
+    }
+    function openExpenseDialog() {
+      $('expenseForm').reset(); $('expenseDate').value = today; $('expenseError').textContent = ''; openDialog('expenseDialog');
+    }
+    function saveExpense(event) {
+      event.preventDefault(); const date = $('expenseDate').value; const name = $('expenseName').value.trim(); const amount = Number($('expenseAmount').value);
+      if (!date || date > today || !name || !Number.isFinite(amount) || amount <= 0) { $('expenseError').textContent = 'Болған күнін, атауын және нөлден үлкен соманы енгізіңіз.'; return; }
+      if (!Array.isArray(state.expenses)) state.expenses = [];
+      const expense = { id: nextId(state.expenses), date, category: $('expenseCategory').value, name, amount: Math.round(amount) };
+      state.expenses.push(expense);
+      if (!persist()) { state.expenses.pop(); return; }
+      closeDialog('expenseDialog'); $('expenseForm').reset(); renderAll(); toast('Шығын есепке енгізілді.');
+    }
+    function deleteExpense(id) {
+      const index = (state.expenses || []).findIndex((expense) => Number(expense.id) === Number(id));
+      if (index < 0 || !window.confirm('Осы шығын жазбасын өшіресіз бе?')) return;
+      const [removed] = state.expenses.splice(index, 1);
+      if (!persist()) state.expenses.splice(index, 0, removed);
+      renderAll();
+    }
+    function exportData() {
+      download(`rose-salon-koshirme-${today}.json`, JSON.stringify(state, null, 2), 'application/json;charset=utf-8'); toast('Дерек көшірмесі жүктелді.');
+    }
+    function download(filename, content, type) {
+      const blob = new Blob([content], { type }); const link = document.createElement('a'); link.href = URL.createObjectURL(blob); link.download = filename;
+      document.body.append(link); link.click(); link.remove(); setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+    }
+
+    document.addEventListener('click', (event) => {
+      const viewButton = event.target.closest('[data-view]');
+      if (viewButton) { go(viewButton.dataset.view); return; }
+      const closeButton = event.target.closest('[data-close]');
+      if (closeButton) { closeDialog(closeButton.dataset.close); return; }
+      const actionButton = event.target.closest('[data-action]');
+      if (!actionButton) return;
+      const { action, id } = actionButton.dataset;
+      if (action === 'new-booking') openBooking();
+      else if (action === 'new-client') { $('clientError').textContent = ''; openDialog('clientDialog'); }
+      else if (action === 'add-demo-card') { $('cardError').textContent = ''; $('cardForm').reset(); openDialog('cardDialog'); }
+      else if (action === 'portfolio-add') openPortfolioDialog();
+      else if (action === 'portfolio-delete') deletePortfolioWork(id);
+      else if (action === 'master-portfolio') { $('portfolioMasterFilter').value = id; go('portfolio'); renderPortfolio(); }
+      else if (action === 'finish') startPayment(id);
+      else if (action === 'cancel') cancelBooking(id);
+      else if (action === 'stock-in') openStockDialog(id || null);
+      else if (action === 'stock-adjust') adjustStock(id, Number(actionButton.dataset.delta));
+      else if (action === 'export-csv') exportCsv();
+      else if (action === 'export-report-csv') exportReportCsv();
+      else if (action === 'report-range') setReportRange(actionButton.dataset.range);
+      else if (action === 'expense-add') openExpenseDialog();
+      else if (action === 'expense-delete') deleteExpense(id);
+      else if (action === 'export-data') exportData();
+      else if (action === 'clear-booking-filters') { $('bookingSearch').value = ''; $('bookingStatus').value = 'ALL'; $('bookingDateFilter').value = ''; renderBookings(); }
+    });
+    $('bookingForm').addEventListener('submit', saveBooking);
+    $('bookingService').addEventListener('change', refreshBookingMasters);
+    $('bookingMaster').addEventListener('change', refreshBookingSlots);
+    $('bookingDate').addEventListener('change', refreshBookingSlots);
+    $('bookingClient').addEventListener('change', () => { $('newClientFields').hidden = $('bookingClient').value !== 'NEW'; updateBookingPrice(); });
+    $('newClientName').addEventListener('input', updateBookingPrice);
+    $('newClientPhone').addEventListener('input', updateBookingPrice);
+    $('bookingSlots').addEventListener('click', (event) => {
+      const button = event.target.closest('[data-time]'); if (!button || button.disabled) return;
+      selectedSlot = button.dataset.time; $('bookingSlots').querySelectorAll('.time-slot').forEach((slot) => slot.setAttribute('aria-pressed', String(slot === button)));
+      $('saveBooking').disabled = false; $('bookingError').textContent = '';
+    });
+    $('clientForm').addEventListener('submit', addClientFromForm);
+    $('paymentForm').addEventListener('submit', finishBooking);
+    $('cardForm').addEventListener('submit', addDemoCard);
+    $('portfolioForm').addEventListener('submit', savePortfolioWork);
+    $('expenseForm').addEventListener('submit', saveExpense);
+    $('stockForm').addEventListener('submit', saveStockIn);
+    $('stockChoice').addEventListener('change', syncStockFields);
+    $('bookingSearch').addEventListener('input', renderBookings);
+    $('bookingStatus').addEventListener('change', renderBookings);
+    $('bookingDateFilter').addEventListener('change', renderBookings);
+    $('clientSearch').addEventListener('input', renderClients);
+    $('serviceSearch').addEventListener('input', renderServices);
+    $('serviceCategory').addEventListener('change', renderServices);
+    $('stockSearch').addEventListener('input', renderStock);
+    $('stockFilter').addEventListener('change', renderStock);
+    $('portfolioMasterFilter').addEventListener('change', renderPortfolio);
+    $('reportFrom').addEventListener('change', changeReportDates);
+    $('reportTo').addEventListener('change', changeReportDates);
+    document.querySelectorAll('dialog').forEach((dialog) => dialog.addEventListener('click', (event) => {
+      if (event.target === dialog) closeDialog(dialog.id);
+    }));
+    $('themeToggle').addEventListener('click', () => {
+      const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+      document.documentElement.dataset.theme = next; state.settings.theme = next; $('themeState').textContent = next === 'dark' ? 'Қараңғы' : 'Жарық'; persist();
+    });
+
+    const savedTheme = state.settings?.theme;
+    if (savedTheme === 'dark' || savedTheme === 'light') document.documentElement.dataset.theme = savedTheme;
+    $('themeState').textContent = savedTheme === 'dark' ? 'Қараңғы' : 'Жарық';
+    $('serviceCategory').innerHTML = `<option value="ALL">Барлық санат</option>` + [...new Set(state.services.map((service) => service.c))].map((category) => `<option value="${esc(category)}">${esc(category)}</option>`).join('');
+    $('portfolioMasterFilter').innerHTML = `<option value="ALL">Барлық маман</option>` + state.masters.map((master) => `<option value="${master.id}">${esc(master.n)}</option>`).join('');
+    $('reportTo').value = today; $('reportFrom').value = shiftReportDate(today, -29);
+    document.querySelector('[data-action="report-range"][data-range="30"]').setAttribute('aria-pressed', 'true');
+    renderAll();
+  </script>
+  <script type="module">
+    (async () => {
+      const canvas = document.getElementById('salon3d');
+      const stage = document.getElementById('modelStage');
+      const fallback = document.getElementById('modelFallback');
+      const setFallback = (title, message) => {
+        fallback.hidden = false;
+        document.getElementById('modelFallbackTitle').textContent = title;
+        document.getElementById('modelFallbackMessage').textContent = message;
+        stage.querySelector('.model-hint').textContent = 'Интерактивті бұру үшін сайтты Live Server арқылы ашыңыз.';
+      };
+      try {
+        const THREE = await import('three');
+        const { OrbitControls } = await import('three/addons/controls/OrbitControls.js');
+        const scene = new THREE.Scene();
+        scene.background = new THREE.Color('#eadbd5');
+        const camera = new THREE.OrthographicCamera(-7.6, 7.6, 7.6, -7.6, .1, 100);
+        const defaultCamera = new THREE.Vector3(10, 10, 12);
+        const defaultTarget = new THREE.Vector3(0, .8, 0);
+        camera.position.copy(defaultCamera); camera.lookAt(defaultTarget);
+        const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.8));
+        renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+        renderer.outputColorSpace = THREE.SRGBColorSpace;
+        renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.15;
+        const controls = new OrbitControls(camera, canvas);
+        controls.enableDamping = true; controls.dampingFactor = .07; controls.enablePan = true;
+        controls.minZoom = .58; controls.maxZoom = 2.35; controls.minPolarAngle = .2; controls.maxPolarAngle = Math.PI / 2.02;
+        controls.target.copy(defaultTarget); controls.update();
+
+        const mat = (color, roughness = .72, metalness = 0) => new THREE.MeshStandardMaterial({ color, roughness, metalness });
+        const colors = {
+          floor: mat('#777a78'), grout: mat('#555959'), wall: mat('#d2b9b8'), wallLight: mat('#e3cfcd'),
+          dark: mat('#38252b'), wood: mat('#67434a'), woodLight: mat('#9a6d70'), rose: mat('#bc8c91'),
+          cream: mat('#eee4dd'), stone: mat('#c8c1ba'), metal: mat('#9b7775', .34, .62), mirror: new THREE.MeshStandardMaterial({ color:'#cad5d2', metalness:.78, roughness:.16 }),
+          seat: mat('#d9c8bd'), leaf: mat('#556b58'), pot: mat('#bc9083'), bottle: mat('#d8c6bc'), bottleDark: mat('#85636a')
+        };
+        const sceneRoot = new THREE.Group(); scene.add(sceneRoot);
+        const zones = {};
+        for (const id of ['architecture','retail','welcome','styling','reception','decor']) { zones[id] = new THREE.Group(); sceneRoot.add(zones[id]); }
+        const box = (parent, x, y, z, w, h, d, material, cast = true) => {
+          const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), material);
+          mesh.position.set(x, y, z); mesh.castShadow = cast; mesh.receiveShadow = true; parent.add(mesh); return mesh;
+        };
+        const cylinder = (parent, x, y, z, rt, rb, h, material, segments = 20) => {
+          const mesh = new THREE.Mesh(new THREE.CylinderGeometry(rt, rb, h, segments), material);
+          mesh.position.set(x, y, z); mesh.castShadow = true; mesh.receiveShadow = true; parent.add(mesh); return mesh;
+        };
+        const sphere = (parent, x, y, z, r, material, sx = 1, sy = 1, sz = 1) => {
+          const mesh = new THREE.Mesh(new THREE.SphereGeometry(r, 18, 14), material);
+          mesh.position.set(x, y, z); mesh.scale.set(sx, sy, sz); mesh.castShadow = true; parent.add(mesh); return mesh;
+        };
+        const archGeometry = (width, height, radius, depth = .08) => {
+          const shape = new THREE.Shape();
+          shape.moveTo(-width / 2, 0); shape.lineTo(-width / 2, height - radius);
+          shape.quadraticCurveTo(-width / 2, height, -width / 2 + radius, height);
+          shape.lineTo(width / 2 - radius, height); shape.quadraticCurveTo(width / 2, height, width / 2, height - radius);
+          shape.lineTo(width / 2, 0); shape.closePath();
+          return new THREE.ExtrudeGeometry(shape, { depth, bevelEnabled: false, curveSegments: 12 });
+        };
+        const tube = (parent, points, radius, material) => {
+          const curve = new THREE.CatmullRomCurve3(points.map((point) => new THREE.Vector3(...point)));
+          const mesh = new THREE.Mesh(new THREE.TubeGeometry(curve, 36, radius, 8, false), material);
+          mesh.castShadow = true; parent.add(mesh); return mesh;
+        };
+        const lampMat = new THREE.MeshStandardMaterial({ color:'#fff2d8', emissive:'#ffe3af', emissiveIntensity:2.2, roughness:.24 });
+
+        // Cutaway floor and large stone tiles.
+        box(zones.architecture, 0, -.02, 0, 10.5, .34, 8.5, colors.dark);
+        box(zones.architecture, 0, .16, 0, 10.15, .08, 8.15, colors.floor, false);
+        for (let x = -4.55; x <= 4.56; x += 1.02) box(zones.architecture, x, .204, 0, .018, .006, 8.05, colors.grout, false);
+        for (let z = -3.55; z <= 3.56; z += 1.02) box(zones.architecture, 0, .204, z, 10.05, .006, .018, colors.grout, false);
+        // Two walls stay open toward the viewer, matching the reference cutaway.
+        box(zones.architecture, 0, 1.95, -4.12, 10.35, 3.7, .2, colors.wall);
+        box(zones.architecture, -5.08, 1.95, 0, .2, 3.7, 8.25, colors.wall);
+        box(zones.architecture, 0, 3.82, -4.12, 10.5, .15, .32, colors.dark);
+        box(zones.architecture, -5.08, 3.82, 0, .32, .15, 8.5, colors.dark);
+        box(zones.architecture, 0, .42, -4.005, 10.2, .1, .035, colors.woodLight, false);
+        box(zones.architecture, -4.96, .42, 0, .035, .1, 8, colors.woodLight, false);
+
+        // Back feature arch with warm brick ribs and small product shelves.
+        const feature = new THREE.Group(); feature.position.set(-2.35, .22, -3.96); zones.retail.add(feature);
+        const featureBack = new THREE.Mesh(archGeometry(2.05, 2.75, .72, .16), colors.wood); featureBack.castShadow = true; feature.add(featureBack);
+        const featureInset = new THREE.Mesh(archGeometry(1.73, 2.48, .62, .035), colors.wallLight); featureInset.position.set(0, .04, .17); feature.add(featureInset);
+        for (let y = .68; y <= 2.15; y += .49) {
+          box(feature, 0, y, .245, 1.57, .075, .38, colors.woodLight);
+          for (let i = 0; i < 8; i++) {
+            const bx = -.64 + i * .18; const height = .2 + (i % 3) * .035;
+            cylinder(feature, bx, y + .075 + height / 2, .24, .045, .052, height, i % 2 ? colors.bottle : colors.bottleDark, 10);
+            cylinder(feature, bx, y + .075 + height + .025, .24, .025, .025, .05, colors.metal, 10);
+          }
+        }
+        for (let side = -1; side <= 1; side += 2) for (let i = 0; i < 7; i++) box(feature, side * .93, .22 + i * .34, .08, .065, .25, .13, colors.woodLight, false);
+        // Product display shelves along the far wall.
+        for (let row = 0; row < 3; row++) {
+          const y = .95 + row * .73;
+          box(zones.retail, -2.5, y, -3.84, 4.55, .07, .34, row === 0 ? colors.wood : colors.woodLight);
+          for (let i = 0; i < 17; i++) {
+            const x = -4.55 + i * .255; const h = .18 + (i % 4) * .045;
+            cylinder(zones.retail, x, y + .06 + h / 2, -3.78, .048, .06, h, i % 3 ? colors.bottle : colors.cream, 10);
+            cylinder(zones.retail, x, y + .06 + h + .025, -3.78, .025, .027, .055, colors.metal, 8);
+          }
+        }
+        // Additional bottle shelves on the left wall.
+        for (let row = 0; row < 3; row++) {
+          const z = -2.35 + row * 1.12;
+          box(zones.retail, -4.94, 1.08 + row * .65, z, .32, .07, 1.45, colors.woodLight);
+          for (let i = 0; i < 6; i++) cylinder(zones.retail, -4.83, 1.25 + row * .65 + (i % 2) * .09, z - .58 + i * .23, .05, .055, .27, i % 2 ? colors.bottle : colors.cream, 10);
+        }
+
+        // Styling stations: backlit arches, mirrors, counters, hydraulic chairs, and foot rests.
+        for (const z of [-2.25, -.05, 2.12]) {
+          const mirror = new THREE.Group(); mirror.position.set(4.82, .48, z); mirror.rotation.y = -Math.PI / 2; zones.styling.add(mirror);
+          const outline = new THREE.Mesh(archGeometry(1.3, 2.18, .48, .1), colors.woodLight); outline.castShadow = true; mirror.add(outline);
+          const glass = new THREE.Mesh(archGeometry(1.08, 1.98, .42, .035), colors.mirror); glass.position.set(0, .05, .11); mirror.add(glass);
+          box(zones.styling, 4.05, 1.12, z, .82, .1, 1.25, colors.cream);
+          box(zones.styling, 4.35, .69, z, .12, .8, .12, colors.metal);
+          cylinder(zones.styling, 2.86, .28, z, .48, .48, .1, colors.metal, 24);
+          cylinder(zones.styling, 2.86, .55, z, .17, .22, .48, colors.dark, 18);
+          box(zones.styling, 2.86, .88, z, .72, .19, .72, colors.seat);
+          box(zones.styling, 2.86, 1.32, z - .28, .7, .75, .16, colors.seat);
+          box(zones.styling, 2.86, .49, z + .56, .72, .07, .1, colors.metal, false);
+          for (let i = 0; i < 5; i++) sphere(zones.styling, 4.72, 1.65 + (i % 3) * .18, z - .45 + i * .22, .045, lampMat, .7, .7, .7);
+        }
+        // Manicure desk and stools, tucked into the center of the room.
+        box(zones.styling, 1.05, .92, -.1, 2.05, .13, .72, colors.cream);
+        box(zones.styling, .35, .48, -.1, .12, .82, .14, colors.metal);
+        box(zones.styling, 1.75, .48, -.1, .12, .82, .14, colors.metal);
+        for (const x of [.22, 1.02, 1.82]) {
+          cylinder(zones.styling, x, .31, .72, .28, .28, .07, colors.metal, 18);
+          cylinder(zones.styling, x, .59, .72, .065, .08, .5, colors.dark, 14);
+          cylinder(zones.styling, x, .86, .72, .3, .3, .12, colors.rose, 18);
+        }
+        // Reception counter and little desk details.
+        box(zones.reception, -.28, .7, 2.55, 2.6, .92, .82, colors.rose);
+        box(zones.reception, -.28, 1.19, 2.55, 2.78, .12, .92, colors.cream);
+        box(zones.reception, -.28, .76, 2.125, 1.86, .48, .018, colors.wood);
+        box(zones.reception, .35, 1.3, 2.48, .38, .035, .28, colors.dark, false);
+        box(zones.reception, -1.03, 1.29, 2.55, .28, .035, .22, colors.bottle, false);
+        for (const x of [-1.2, -.28, .64]) {
+          cylinder(zones.reception, x, .31, 3.3, .24, .24, .07, colors.metal, 18);
+          cylinder(zones.reception, x, .58, 3.3, .055, .07, .48, colors.dark, 14);
+          cylinder(zones.reception, x, .83, 3.3, .26, .26, .1, colors.woodLight, 18);
+        }
+        // Waiting bench with soft cushions and a decorative gold arch pergola.
+        box(zones.welcome, -4.05, .48, .78, 1.45, .55, 2.05, colors.cream);
+        box(zones.welcome, -3.31, .86, .78, .16, .85, 2.05, colors.seat);
+        box(zones.welcome, -4.05, .78, -.16, 1.45, .2, .18, colors.seat);
+        const archGold = mat('#9b7068', .38, .34);
+        for (const z of [.55, 1.25, 1.95]) {
+          tube(zones.welcome, [[-3.75,.2,z],[-3.75,1.55,z],[-3.55,2.35,z],[-3.05,2.72,z],[-2.55,2.35,z],[-2.35,1.55,z],[-2.35,.2,z]], .035, archGold);
+        }
+        // Pendant globes, warm bulbs, and small plants.
+        for (const [x,z,y] of [[-2.7,-1.15,2.95],[.1,-2.35,3.05],[2.15,-.95,2.9],[1.15,1.15,3.05],[-.3,2.0,2.72]]) {
+          box(zones.decor, x, 3.43, z, .025, 1.1, .025, colors.dark, false);
+          sphere(zones.decor, x, y, z, .22, lampMat, 1, 1.05, 1);
+          cylinder(zones.decor, x, y + .2, z, .075, .1, .12, colors.dark, 16);
+          const point = new THREE.PointLight('#ffe7ca', .36, 2.6); point.position.set(x, y, z); zones.decor.add(point);
+        }
+        for (const [x,z] of [[-4.45,3.0],[4.45,3.05],[2.15,-3.35]]) {
+          cylinder(zones.decor, x, .36, z, .24, .28, .42, colors.pot, 16);
+          for (let i = 0; i < 6; i++) {
+            const angle = i * Math.PI / 3; const leaf = new THREE.Mesh(new THREE.ConeGeometry(.12, .62, 8), colors.leaf);
+            leaf.position.set(x + Math.cos(angle) * .16, .84 + (i % 2) * .12, z + Math.sin(angle) * .16); leaf.rotation.z = Math.cos(angle) * -.35; leaf.rotation.x = Math.sin(angle) * .35; leaf.castShadow = true; zones.decor.add(leaf);
+          }
+        }
+
+        const hemi = new THREE.HemisphereLight('#fff5ee', '#64514e', 2.0); scene.add(hemi);
+        const sun = new THREE.DirectionalLight('#fff0df', 3.2); sun.position.set(-5, 10, 7); sun.castShadow = true;
+        sun.shadow.mapSize.set(1536, 1536); sun.shadow.camera.left = -9; sun.shadow.camera.right = 9; sun.shadow.camera.top = 8; sun.shadow.camera.bottom = -8; scene.add(sun);
+        const fill = new THREE.DirectionalLight('#efd4d6', 1.2); fill.position.set(7, 5, -4); scene.add(fill);
+
+        const presets = {
+          all: [defaultCamera, defaultTarget],
+          retail: [new THREE.Vector3(5.7, 6.2, 5.7), new THREE.Vector3(-2.9, 1, -2.5)],
+          welcome: [new THREE.Vector3(3.5, 5.3, 7.5), new THREE.Vector3(-3.2, .95, 1.25)],
+          styling: [new THREE.Vector3(9.5, 6.1, 5.3), new THREE.Vector3(3.45, 1.1, -.15)],
+          reception: [new THREE.Vector3(5.6, 5.8, 8.5), new THREE.Vector3(-.25, .9, 2.65)]
+        };
+        let moveTo = null;
+        document.querySelectorAll('[data-zone]').forEach((button) => button.addEventListener('click', () => {
+          const key = button.dataset.zone; const preset = presets[key] || presets.all;
+          moveTo = { position: preset[0].clone(), target: preset[1].clone() };
+          document.querySelectorAll('[data-zone]').forEach((item) => item.setAttribute('aria-pressed', String(item === button)));
+        }));
+        const resize = () => {
+          const width = Math.max(280, stage.clientWidth); const height = Math.max(360, stage.clientHeight);
+          const aspect = width / height; const frustum = 7.6;
+          camera.left = -frustum * aspect / 1.25; camera.right = frustum * aspect / 1.25;
+          camera.top = frustum / 1.25; camera.bottom = -frustum / 1.25; camera.updateProjectionMatrix();
+          renderer.setSize(width, height, false);
+        };
+        new ResizeObserver(resize).observe(stage); resize(); fallback.hidden = true;
+        const animate = () => {
+          requestAnimationFrame(animate);
+          if (moveTo) {
+            camera.position.lerp(moveTo.position, .075); controls.target.lerp(moveTo.target, .075);
+            if (camera.position.distanceTo(moveTo.position) < .055 && controls.target.distanceTo(moveTo.target) < .04) moveTo = null;
+          }
+          controls.update(); renderer.render(scene, camera);
+        };
+        animate();
+      } catch (error) {
+        setFallback('3D көрініс ашылмады', 'Интернет қосылымын тексеріңіз. Файлды компьютерде VS Code Live Server арқылы ашқанда Three.js модульдері жүктеледі.');
+      }
+    })();
+  </script>
+</body>
+</html>
